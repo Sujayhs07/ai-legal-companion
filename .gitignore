@@ -19,9 +19,9 @@ backend/lexora.db
 # Runtime User Uploads, Generated Reports & Local Sample PDFs
 uploads/
 reports/
+sample_pdfs/
 backend/uploads/
 backend/reports/
-backend/sample_documents/*.pdf
 
 # Python Virtual Environments & Caches
 venv/
