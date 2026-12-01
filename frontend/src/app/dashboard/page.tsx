@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useLanguage } from '@/lib/language-context';
+import RequireAuth from '@/components/auth/RequireAuth';
 import { api } from '@/lib/api';
 import { DocumentItem } from '@/lib/types';
 import { 
@@ -14,8 +15,16 @@ import {
 } from 'lucide-react';
 
 export default function DashboardPage() {
+  return (
+    <RequireAuth>
+      <DashboardContent />
+    </RequireAuth>
+  );
+}
+
+function DashboardContent() {
   const router = useRouter();
-  const { user, loading: authLoading, demoLogin } = useAuth();
+  const { user } = useAuth();
   const { language, t } = useLanguage();
 
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
@@ -37,13 +46,10 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    // If not authenticated, automatically authenticate via demo login so evaluator is never blocked
-    if (!authLoading && !user) {
-      demoLogin().then(() => loadDocs());
-    } else if (user) {
+    if (user) {
       loadDocs();
     }
-  }, [user, authLoading]);
+  }, [user]);
 
   const handleLoadSample = async (sampleId: number) => {
     try {
@@ -79,12 +85,12 @@ export default function DashboardPage() {
       {/* Top Editorial Welcome Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-[#D8D0C3] gap-4">
         <div>
-          <span className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">Citizen Intelligence Center</span>
+          <span className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">{t('dashEyebrow')}</span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#173D32]">
-            {user ? `Welcome, ${user.full_name}` : 'Document Dashboard'}
+            {user ? `${t('dashWelcome')}, ${user.full_name}` : t('navDashboard')}
           </h1>
           <p className="text-sm text-[#77766E] mt-1">
-            Review your legal documents, track identified contractual risks, and access multilingual AI studio guidance.
+            {t('dashSubtitle')}
           </p>
         </div>
         <div className="flex items-center space-x-3">
@@ -93,7 +99,7 @@ export default function DashboardPage() {
             className="px-4 py-2.5 bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] rounded text-xs font-semibold transition-all shadow-paper-sm flex items-center space-x-1.5"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>Upload New Document</span>
+            <span>{t('dashUploadNew')}</span>
           </Link>
         </div>
       </div>
@@ -101,7 +107,7 @@ export default function DashboardPage() {
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-[#FAF6F0] border border-[#D8D0C3] p-5 rounded">
-          <span className="text-xs text-[#77766E] font-medium uppercase tracking-wider">Total Documents</span>
+          <span className="text-xs text-[#77766E] font-medium uppercase tracking-wider">{t('dashTotalDocs')}</span>
           <div className="font-serif text-3xl font-bold text-[#173D32] mt-2">
             {documents.length}
           </div>
@@ -111,7 +117,7 @@ export default function DashboardPage() {
         <div className="bg-[#FAF6F0] border border-[#D8D0C3] p-5 rounded">
           <span className="text-xs text-[#992E2E] font-medium uppercase tracking-wider flex items-center">
             <AlertTriangle className="w-3.5 h-3.5 mr-1" />
-            Analyzed & Verified
+            {t('dashAnalyzed')}
           </span>
           <div className="font-serif text-3xl font-bold text-[#992E2E] mt-2">
             {documents.filter(d => d.status === 'analyzed').length}
@@ -183,7 +189,7 @@ export default function DashboardPage() {
           <Search className="w-4 h-4 text-[#77766E] absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search documents or categories..."
+            placeholder={t('dashSearchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 bg-[#FAF6F0] border border-[#D8D0C3] rounded text-xs text-[#252B29] focus:outline-none focus:border-[#173D32]"
@@ -210,7 +216,7 @@ export default function DashboardPage() {
       {/* Document List */}
       <div className="bg-[#FAF6F0] border border-[#D8D0C3] rounded-lg overflow-hidden shadow-paper-sm">
         <div className="px-6 py-4 border-b border-[#D8D0C3] bg-[#FBF8F3] flex justify-between items-center">
-          <h2 className="font-serif text-lg font-bold text-[#173D32]">Recent Legal Documents</h2>
+          <h2 className="font-serif text-lg font-bold text-[#173D32]">{t('dashRecentDocs')}</h2>
           <span className="text-xs text-[#77766E]">{filteredDocs.length} items found</span>
         </div>
 

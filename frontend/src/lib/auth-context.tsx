@@ -20,26 +20,53 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('lexora_user');
-    const token = localStorage.getItem('lexora_token');
-    if (savedUser && token) {
-      try {
-        setUser(JSON.parse(savedUser));
-      } catch (e) {
+    let active = true;
+    const verifySession = async () => {
+      const token = localStorage.getItem('lexora_token');
+      if (!token) {
         localStorage.removeItem('lexora_user');
+        if (active) setLoading(false);
+        return;
       }
-    }
-    setLoading(false);
+
+      try {
+        const verifiedUser = await api.getMe();
+        if (active) {
+          setUser(verifiedUser);
+          localStorage.setItem('lexora_user', JSON.stringify(verifiedUser));
+        }
+      } catch {
+        localStorage.removeItem('lexora_token');
+        localStorage.removeItem('lexora_user');
+        if (active) setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    verifySession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
     const res = await api.login(email, password);
-    setUser({ id: res.user_id, email: res.email, full_name: res.full_name });
+    setUser({
+      id: res.user_id,
+      email: res.email,
+      full_name: res.full_name,
+      account_type: res.account_type,
+    });
   };
 
   const register = async (email: string, password: string, fullName: string) => {
     const res = await api.register(email, password, fullName);
-    setUser({ id: res.user_id, email: res.email, full_name: res.full_name });
+    setUser({
+      id: res.user_id,
+      email: res.email,
+      full_name: res.full_name,
+      account_type: res.account_type,
+    });
   };
 
   const demoLogin = async () => {
@@ -48,8 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('lexora_token');
-    localStorage.removeItem('lexora_user');
+    void api.logout();
     setUser(null);
   };
 

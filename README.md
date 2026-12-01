@@ -23,7 +23,7 @@ flowchart TD
 
     subgraph Server ["Backend (FastAPI & Python 3.12)"]
         Router["FastAPI REST Routers (/api/v1)"]
-        AuthService["JWT Authentication & Demo User"]
+        AuthService["JWT Auth + DB Session Tracking"]
         DocExtractor["PyMuPDF / python-docx / OCR Ingestion"]
         Classifier["Document Classifier"]
         AIEngine["AI Legal Intelligence Pipeline"]
@@ -38,8 +38,8 @@ flowchart TD
     end
 
     subgraph Database ["Persistence Layer"]
-        DB[(SQLite / PostgreSQL + pgvector)]
-        DiskStore["Encrypted Storage (Uploads & Reports)"]
+        DB[(SQLite WAL / PostgreSQL)]
+        DiskStore["Local / Volume Storage (Uploads & Reports)"]
     end
 
     UI --> Router
@@ -117,7 +117,12 @@ flowchart TD
 - **Document Processing**: PyMuPDF (`fitz`), `python-docx`, Pillow.
 - **AI & RAG**: Google Gemini API (`gemini-2.5-flash`), custom TF-IDF grounded vector retrieval, deterministic legal heuristics engine.
 - **Reports**: ReportLab PDF Generation engine.
-- **Database**: SQLite (default zero-config) / PostgreSQL with `pgvector` compatibility.
+- **Database**: SQLite with WAL mode & foreign keys (`backend/lexora.db`, zero-config default) / PostgreSQL compatible (`users`, `user_sessions`, `documents`, `document_chunks`, `analysis_results`, `risk_findings`, `missing_clause_findings`, `chat_messages`, `generated_reports`).
+
+### 🔐 Authentication & Session Persistence
+- Before signing in, only the **Home** landing page (`/`) and **Sign In** page (`/auth`) are accessible.
+- Navigating to **Dashboard**, **Upload**, **Studio**, **Risks**, **Missing Clauses**, or **Reports** while signed out automatically redirects to `/auth?redirect=...`, where users explicitly choose **Demo Account** or **Sign In Account / Create Account**.
+- Every account and login session (`token_jti`, `login_method`, timestamps, and logout revocation) is stored in SQLite (`users` and `user_sessions` tables) and validated via JWT Bearer auth.
 
 ---
 
@@ -128,6 +133,7 @@ Double-click `run_lexora.bat` or run:
 ```powershell
 .\run_lexora.ps1
 ```
+Both scripts automatically set up `venv` and `frontend/node_modules` if missing, initialize/upgrade the SQLite database (`python -m app.core.init_db`), start both servers, and open `http://localhost:3000`.
 
 ### Option B: Manual Startup
 
@@ -140,8 +146,11 @@ py -3.12 -m venv venv
 # Install dependencies
 pip install -r backend\requirements.txt
 
-# Run unit & API tests
+# Initialize database & seed Demo Account
 $env:PYTHONPATH="backend"
+python -m app.core.init_db
+
+# Run unit & API tests
 pytest backend\tests\test_backend.py -v
 
 # Launch Backend API server
@@ -161,6 +170,8 @@ npm run dev
 ---
 
 ## 5. Docker Deployment
+
+Both containers run as non-root users with `.dockerignore` exclusions, healthchecks, a multi-stage Next.js production build, and persistent named volumes (`lexora-db`, `lexora-uploads`, `lexora-reports`):
 
 ```bash
 docker compose up --build

@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useLanguage } from '@/lib/language-context';
+import RequireAuth from '@/components/auth/RequireAuth';
 import { api } from '@/lib/api';
 import { DocumentItem, AnalysisResult, ChatMessage, Language } from '@/lib/types';
 import { 
@@ -15,11 +16,19 @@ import {
 } from 'lucide-react';
 
 export default function AnalysisStudioPage() {
+  return (
+    <RequireAuth>
+      <AnalysisStudioContent />
+    </RequireAuth>
+  );
+}
+
+function AnalysisStudioContent() {
   const params = useParams();
   const router = useRouter();
   const documentId = Number(params.id);
 
-  const { user, loading: authLoading, demoLogin } = useAuth();
+  const { user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
 
   const [document, setDocument] = useState<DocumentItem | null>(null);
@@ -79,23 +88,49 @@ export default function AnalysisStudioPage() {
   };
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      demoLogin().then(() => loadData());
-    } else if (user) {
+    if (user) {
       loadData();
     }
-  }, [documentId, user, authLoading]);
+  }, [documentId, user]);
 
-  // Navigate directly from finding to clause on left pane
-  const scrollToClause = (chunkIndexOrPage: number) => {
-    setActiveHighlightId(chunkIndexOrPage);
-    const element = document?.chunks?.[chunkIndexOrPage] 
-      ? window.document.getElementById(`chunk-${chunkIndexOrPage}`)
-      : window.document.getElementById(`chunk-0`);
+  // Navigate directly from finding or citation to matching clause on left pane
+  const scrollToPassage = (pageNumber: number, matchText?: string) => {
+    const chunks = document?.chunks || [];
+    if (chunks.length === 0) return;
 
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const needle = (matchText || '').replace(/\.\.\.$/, '').trim().toLowerCase();
+    const shortNeedle = needle.slice(0, 60);
+
+    let targetChunk =
+      (shortNeedle
+        ? chunks.find(
+            (c) =>
+              c.page_number === pageNumber &&
+              (c.content.toLowerCase().includes(shortNeedle) ||
+                (c.clause_heading || '').toLowerCase().includes(shortNeedle))
+          )
+        : undefined) ||
+      (shortNeedle
+        ? chunks.find(
+            (c) =>
+              c.content.toLowerCase().includes(shortNeedle) ||
+              (c.clause_heading || '').toLowerCase().includes(shortNeedle)
+          )
+        : undefined) ||
+      chunks.find((c) => c.page_number === pageNumber) ||
+      chunks[0];
+
+    if (docSearch) {
+      setDocSearch('');
     }
+    setActiveHighlightId(targetChunk.id);
+
+    setTimeout(() => {
+      const element = window.document.getElementById(`chunk-${targetChunk.id}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 50);
   };
 
   const handleSendChat = async (e: React.FormEvent) => {
@@ -107,8 +142,9 @@ export default function AnalysisStudioPage() {
     setSendingChat(true);
 
     // Optimistic user message
+    const tempId = Date.now();
     const tempUserMsg: ChatMessage = {
-      id: Date.now(),
+      id: tempId,
       role: 'user',
       language: language,
       content: query,
@@ -124,6 +160,8 @@ export default function AnalysisStudioPage() {
         chatScrollRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
     } catch (e) {
+      setChatMessages(prev => prev.filter(m => m.id !== tempId));
+      setInputQuery(query);
       alert('Failed to get answer from AI Assistant');
     } finally {
       setSendingChat(false);
@@ -186,7 +224,7 @@ export default function AnalysisStudioPage() {
             title="Re-run AI Analysis"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${analyzing ? 'animate-spin' : ''}`} />
-            <span>{analyzing ? 'Auditing...' : 'Re-Analyze'}</span>
+            <span>{analyzing ? 'Auditing...' : t('reAnalyze')}</span>
           </button>
 
           <button
@@ -195,7 +233,7 @@ export default function AnalysisStudioPage() {
             className="px-3 py-1.5 bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] rounded text-xs font-semibold flex items-center space-x-1 shadow-paper-sm"
           >
             <Download className="w-3.5 h-3.5 text-[#B77B50]" />
-            <span>Download PDF Brief</span>
+            <span>{t('btnDownloadReport')}</span>
           </button>
         </div>
       </div>
@@ -207,7 +245,7 @@ export default function AnalysisStudioPage() {
           <div className="p-3 border-b border-[#D8D0C3] bg-[#FBF8F3] flex justify-between items-center">
             <div className="flex items-center space-x-2">
               <FileText className="w-4 h-4 text-[#173D32]" />
-              <span className="font-serif text-sm font-bold text-[#173D32]">Original Contract Passage</span>
+              <span className="font-serif text-sm font-bold text-[#173D32]">{t('originalPassageHeader')}</span>
             </div>
             <span className="text-[11px] text-[#77766E] font-mono">
               {document.chunks?.length || 0} Clauses Extracted
@@ -236,9 +274,9 @@ export default function AnalysisStudioPage() {
                 .map((chunk, idx) => (
                   <div
                     key={chunk.id}
-                    id={`chunk-${idx}`}
+                    id={`chunk-${chunk.id}`}
                     className={`p-3.5 rounded border transition-all ${
-                      activeHighlightId === idx
+                      activeHighlightId === chunk.id
                         ? 'border-[#B77B50] bg-[#FFFBF5] ring-2 ring-[#B77B50]/30 shadow-sm'
                         : 'border-[#D8D0C3]/80 bg-[#FFFFFF] hover:border-[#B77B50]/60'
                     }`}
@@ -277,7 +315,7 @@ export default function AnalysisStudioPage() {
                     : 'border-transparent text-[#77766E] hover:text-[#173D32]'
                 }`}
               >
-                Overview
+                {t('tabOverview')}
               </button>
               <button
                 onClick={() => setActiveTab('obligations')}
@@ -287,7 +325,7 @@ export default function AnalysisStudioPage() {
                     : 'border-transparent text-[#77766E] hover:text-[#173D32]'
                 }`}
               >
-                Obligations ({analysis?.key_obligations?.length || 0})
+                {t('tabObligations')} ({analysis?.key_obligations?.length || 0})
               </button>
               <button
                 onClick={() => setActiveTab('risks')}
@@ -297,8 +335,8 @@ export default function AnalysisStudioPage() {
                     : 'border-transparent text-[#77766E] hover:text-[#992E2E]'
                 }`}
               >
-                <span>Risks</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#FDF1F1] text-[#992E2E] font-bold">
+                <span>{t('tabRisks')}</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#FDF1F1] text-[#992E2E] font-bold">
                   {analysis?.risks?.length || 0}
                 </span>
               </button>
@@ -310,8 +348,8 @@ export default function AnalysisStudioPage() {
                     : 'border-transparent text-[#77766E] hover:text-[#B77B50]'
                 }`}
               >
-                <span>Missing</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-[#FAF6F0] text-[#B77B50] font-bold">
+                <span>{t('tabMissing')}</span>
+                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#FAF6F0] text-[#B77B50] font-bold">
                   {analysis?.missing_clauses?.length || 0}
                 </span>
               </button>
@@ -323,7 +361,7 @@ export default function AnalysisStudioPage() {
                     : 'border-transparent text-[#77766E] hover:text-[#173D32]'
                 }`}
               >
-                Confusing Legalese
+                {t('tabUnclear')}
               </button>
               <button
                 onClick={() => setActiveTab('chat')}
@@ -334,7 +372,7 @@ export default function AnalysisStudioPage() {
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>AI Guidance</span>
+                <span>{t('tabChat')}</span>
               </button>
             </div>
 
@@ -369,7 +407,7 @@ export default function AnalysisStudioPage() {
                 <div className="bg-[#FFFFFF] border border-[#D8D0C3] p-5 rounded-lg space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs uppercase font-semibold text-[#B77B50] tracking-wider">
-                      Plain-Language Explanation
+                      {t('plainLanguageTitle')}
                     </span>
                     <span className="text-[11px] text-[#77766E]">
                       Language: {language === 'kn' ? 'ಕನ್ನಡ (Kannada)' : language === 'hi' ? 'हिन्दी (Hindi)' : 'English'}
@@ -482,7 +520,7 @@ export default function AnalysisStudioPage() {
                 {analysis?.risks?.map((risk) => (
                   <div
                     key={risk.id}
-                    className="bg-[#FFFFFF] border border-[#E8B2B2] p-4 rounded-lg space-y-3 shadow-xs hover:border-[#992E2E] transition-colors"
+                    className="bg-[#FFFFFF] border border-[#E8B2B2] p-4 rounded-lg space-y-3 shadow-sm hover:border-[#992E2E] transition-colors"
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex items-center space-x-2">
@@ -500,10 +538,10 @@ export default function AnalysisStudioPage() {
 
                       {/* Direct jump to clause button */}
                       <button
-                        onClick={() => scrollToClause(risk.page_number - 1)}
+                        onClick={() => scrollToPassage(risk.page_number, risk.original_text)}
                         className="text-[11px] font-semibold text-[#B77B50] hover:text-[#173D32] underline flex items-center space-x-1"
                       >
-                        <span>View Passage</span>
+                        <span>{t('viewPassage')}</span>
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
@@ -651,7 +689,7 @@ export default function AnalysisStudioPage() {
                         className={`p-3.5 rounded-lg text-xs space-y-2 ${
                           msg.role === 'user'
                             ? 'bg-[#173D32] text-[#FFFFFF] ml-8'
-                            : 'bg-[#FFFFFF] border border-[#D8D0C3] text-[#252B29] mr-4 shadow-xs'
+                            : 'bg-[#FFFFFF] border border-[#D8D0C3] text-[#252B29] mr-4 shadow-sm'
                         }`}
                       >
                         <div className="flex justify-between items-center text-[10px] opacity-75">
@@ -672,7 +710,7 @@ export default function AnalysisStudioPage() {
                               {msg.citations.map((c, idx) => (
                                 <div
                                   key={idx}
-                                  onClick={() => scrollToClause(c.page_number - 1)}
+                                  onClick={() => scrollToPassage(c.page_number, c.snippet || c.clause_heading)}
                                   className="cursor-pointer bg-[#FAF6F0] hover:bg-[#FBF8F3] p-1.5 rounded border border-[#D8D0C3] flex items-center justify-between text-[10px] text-[#173D32]"
                                 >
                                   <span>

@@ -2,7 +2,8 @@
 
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth-context';
+import RequireAuth from '@/components/auth/RequireAuth';
+import { useLanguage } from '@/lib/language-context';
 import { api } from '@/lib/api';
 import { 
   Upload, FileText, CheckCircle2, AlertCircle, 
@@ -10,8 +11,16 @@ import {
 } from 'lucide-react';
 
 export default function UploadPage() {
+  return (
+    <RequireAuth>
+      <UploadContent />
+    </RequireAuth>
+  );
+}
+
+function UploadContent() {
   const router = useRouter();
-  const { user, demoLogin } = useAuth();
+  const { t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [dragActive, setDragActive] = useState(false);
@@ -73,10 +82,6 @@ export default function UploadPage() {
     setStatusMessage('Reading document structure & coordinates...');
 
     try {
-      if (!user) {
-        await demoLogin();
-      }
-
       setProgress(40);
       setStatusMessage('Extracting text and identifying clause boundaries...');
       
@@ -105,9 +110,6 @@ export default function UploadPage() {
     setProgress(30);
     setStatusMessage('Loading synthetic legal document...');
     try {
-      if (!user) {
-        await demoLogin();
-      }
       setProgress(75);
       setStatusMessage('Analyzing contractual terms...');
       const doc = await api.loadSampleDocument(sampleId);
@@ -125,10 +127,10 @@ export default function UploadPage() {
       <div className="text-center space-y-2">
         <span className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">Document Workspace</span>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#173D32]">
-          Upload Citizen Legal Document
+          {t('uploadTitle')}
         </h1>
         <p className="text-sm text-[#77766E] max-w-lg mx-auto">
-          Submit any contract, lease, bond, or legal notice to receive plain-language simplification, risk auditing, and missing clause diagnosis.
+          {t('uploadSubtitle')}
         </p>
       </div>
 
@@ -177,7 +179,7 @@ export default function UploadPage() {
               </div>
               <div>
                 <h4 className="font-serif text-base font-bold text-[#173D32]">
-                  Drag and drop your legal document here
+                  {t('uploadDropPrompt')}
                 </h4>
                 <p className="text-xs text-[#77766E] mt-1">
                   or browse files from your computer (PDF, Word DOCX, TXT, PNG, JPG up to 25MB)
@@ -217,7 +219,7 @@ export default function UploadPage() {
                   : 'bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF]'
               }`}
             >
-              <span>{uploading ? 'Processing Document...' : 'Proceed to Document Studio'}</span>
+              <span>{uploading ? 'Processing Document...' : t('uploadProceed')}</span>
               <ArrowRight className="w-4 h-4 text-[#B77B50]" />
             </button>
           </div>

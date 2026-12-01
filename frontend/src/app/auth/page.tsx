@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { Scale, LogIn, UserPlus, Sparkles, AlertCircle } from 'lucide-react';
 
 export default function AuthPage() {
   const router = useRouter();
-  const { login, register, demoLogin } = useAuth();
+  const { user, loading, login, register, demoLogin } = useAuth();
+  const { t } = useLanguage();
   
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
@@ -15,6 +17,22 @@ export default function AuthPage() {
   const [fullName, setFullName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const getRedirectTarget = () => {
+    if (typeof window !== 'undefined') {
+      const raw = new URLSearchParams(window.location.search).get('redirect');
+      if (raw && raw.startsWith('/') && !raw.startsWith('//')) {
+        return raw;
+      }
+    }
+    return '/dashboard';
+  };
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace(getRedirectTarget());
+    }
+  }, [user, loading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +44,7 @@ export default function AuthPage() {
       } else {
         await login(email, password);
       }
-      router.push('/dashboard');
+      router.push(getRedirectTarget());
     } catch (err: any) {
       setError(err.message || 'Authentication failed. Please check your credentials.');
     } finally {
@@ -39,9 +57,9 @@ export default function AuthPage() {
     setSubmitting(true);
     try {
       await demoLogin();
-      router.push('/dashboard');
+      router.push(getRedirectTarget());
     } catch (err: any) {
-      setError('Quick Demo login failed.');
+      setError('Demo Account sign-in failed.');
     } finally {
       setSubmitting(false);
     }
@@ -56,18 +74,18 @@ export default function AuthPage() {
             <Scale className="w-6 h-6" />
           </div>
           <h2 className="font-serif text-3xl font-bold text-[#173D32]">
-            {isRegister ? 'Create Citizen Account' : 'Sign In to LEXORA'}
+            {isRegister ? t('authRegisterTitle') : t('authSignInTitle')}
           </h2>
           <p className="text-xs text-[#77766E]">
             {isRegister 
-              ? 'Join citizens understanding their legal contracts transparently' 
-              : 'Access your analyzed documents, risk audits, and legal history'}
+              ? 'Create a personal account stored securely in the LEXORA database' 
+              : 'Choose Demo Account or Sign In Account to access your Dashboard'}
           </p>
         </div>
 
-        {/* 1-Click Demo Banner */}
+        {/* Explicit Demo Account Option */}
         <div className="bg-[#EAE1D1]/60 border border-[#B77B50]/30 rounded p-3 text-center space-y-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B77B50]">Evaluator Quick Access</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B77B50]">{t('authDemoOption')}</span>
           <button
             type="button"
             onClick={handleDemo}
@@ -75,7 +93,7 @@ export default function AuthPage() {
             className="w-full py-2 bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] rounded text-xs font-medium transition-colors flex items-center justify-center space-x-1.5"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#B77B50]" />
-            <span>Instant 1-Click Demo Evaluation</span>
+            <span>{t('authDemoBtn')}</span>
           </button>
         </div>
 
@@ -88,6 +106,11 @@ export default function AuthPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="text-center">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#77766E]">
+              {isRegister ? t('authRegisterOption') : t('authSignInOption')}
+            </span>
+          </div>
           {isRegister && (
             <div>
               <label className="block text-xs font-semibold text-[#173D32] uppercase tracking-wider mb-1">
@@ -138,7 +161,7 @@ export default function AuthPage() {
             className="w-full py-2.5 bg-[#B77B50] hover:bg-[#9E643B] text-[#FFFFFF] rounded text-sm font-semibold transition-colors shadow-paper-sm flex items-center justify-center space-x-1.5"
           >
             {isRegister ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-            <span>{submitting ? 'Authenticating...' : isRegister ? 'Create Account' : 'Sign In'}</span>
+            <span>{submitting ? 'Authenticating...' : isRegister ? t('authCreateBtn') : t('authSignInBtn')}</span>
           </button>
         </form>
 

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useLanguage } from '@/lib/language-context';
+import RequireAuth from '@/components/auth/RequireAuth';
 import { api } from '@/lib/api';
 import { DocumentItem, AnalysisResult } from '@/lib/types';
 import { 
@@ -13,27 +14,38 @@ import {
 } from 'lucide-react';
 
 export default function ReportPage() {
+  return (
+    <RequireAuth>
+      <ReportContent />
+    </RequireAuth>
+  );
+}
+
+function ReportContent() {
   const params = useParams();
   const documentId = Number(params.id);
 
-  const { user, loading: authLoading, demoLogin } = useAuth();
-  const { language, setLanguage } = useLanguage();
+  const { user } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
 
   const [document, setDocument] = useState<DocumentItem | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!user) return;
     const fetchData = async () => {
       try {
         setLoading(true);
-        if (!user && !authLoading) {
-          await demoLogin();
-        }
         const doc = await api.getDocument(documentId);
         setDocument(doc);
-        const res = await api.getAnalysis(documentId);
-        setAnalysis(res);
+        try {
+          const res = await api.getAnalysis(documentId);
+          setAnalysis(res);
+        } catch {
+          const generated = await api.analyzeDocument(documentId);
+          setAnalysis(generated);
+        }
       } catch (e) {
         console.error('Failed to load report', e);
       } finally {
@@ -41,7 +53,7 @@ export default function ReportPage() {
       }
     };
     fetchData();
-  }, [documentId, user, authLoading]);
+  }, [documentId, user]);
 
   const handlePrint = () => {
     window.print();
@@ -56,6 +68,17 @@ export default function ReportPage() {
     );
   }
 
+  if (!document) {
+    return (
+      <div className="max-w-2xl mx-auto p-12 text-center space-y-4">
+        <h3 className="font-serif text-2xl font-bold text-[#173D32]">Document Not Found</h3>
+        <Link href="/dashboard" className="text-xs text-[#B77B50] underline font-semibold">
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Action Header (Hidden during Print) */}
@@ -65,7 +88,7 @@ export default function ReportPage() {
           className="text-xs text-[#77766E] hover:text-[#173D32] flex items-center space-x-1"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Analysis Studio</span>
+          <span>{t('backToStudio')}</span>
         </Link>
 
         <div className="flex items-center space-x-3">
@@ -105,7 +128,7 @@ export default function ReportPage() {
             className="px-4 py-1.5 bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] rounded text-xs font-semibold flex items-center space-x-1.5 shadow-paper-sm"
           >
             <Download className="w-3.5 h-3.5 text-[#B77B50]" />
-            <span>Download PDF Report</span>
+            <span>{t('btnDownloadReport')}</span>
           </button>
         </div>
       </div>
@@ -119,7 +142,7 @@ export default function ReportPage() {
               LEXORA CITIZEN LEGAL INTELLIGENCE BRIEF
             </span>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#173D32] mt-1">
-              Executive Contract Analysis: {document?.title}
+              {t('reportTitle')}: {document?.title}
             </h1>
             <p className="text-xs text-[#77766E] mt-1">
               Category: <strong>{document?.category}</strong> • Date Generated: {new Date().toLocaleDateString()}

@@ -25,6 +25,10 @@ def test_classifier():
     category2 = DocumentClassifier.classify(emp_text)
     assert category2 == "Employment Contract"
 
+    loan_text = "This Consumer Loan Agreement requires EMI payment each calendar month under standard terms."
+    category3 = DocumentClassifier.classify(loan_text)
+    assert category3 == "Consumer Loan Agreement"
+
 def test_risk_detection():
     chunks = [
         {
@@ -94,6 +98,12 @@ def test_auth_and_sample_document_flow():
     assert chat_data["role"] == "assistant"
     assert len(chat_data["citations"]) > 0
 
+    # Test direct PDF Report Download (auto-generates if not yet generated)
+    dl_resp = client.get(f"/api/v1/reports/{doc_id}/download", headers=headers)
+    assert dl_resp.status_code == 200
+    assert dl_resp.headers["content-type"] == "application/pdf"
+    assert dl_resp.content.startswith(b"%PDF")
+
     # Test PDF Report Generation
     report_resp = client.post(f"/api/v1/reports/{doc_id}/generate", headers=headers)
     assert report_resp.status_code == 200
@@ -160,9 +170,48 @@ def test_report_generator_escapes_xml_chars(tmp_path):
     assert pdf_path == str(out)
 
 
+def test_unauthenticated_request_rejected():
+    resp = client.get("/api/v1/documents/")
+    assert resp.status_code == 401
+
+
 def test_upload_rejects_legacy_doc():
+    login_resp = client.post("/api/v1/auth/demo-login")
+    token = login_resp.json()["access_token"]
     resp = client.post(
         "/api/v1/documents/upload",
+        headers={"Authorization": f"Bearer {token}"},
         files={"file": ("legacy.doc", b"dummy", "application/msword")}
     )
     assert resp.status_code == 400
+
+
+def test_db_session_tracking_and_logout():
+    # Register a fresh account and verify session is stored in DB and revoked on logout
+    import uuid
+    email = f"citizen_{uuid.uuid4().hex[:8]}@example.com"
+    reg_resp = client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "password": "strongpassword123", "full_name": "Test Citizen"}
+    )
+    assert reg_resp.status_code == 200
+    reg_data = reg_resp.json()
+    assert reg_data["account_type"] == "standard"
+    token = reg_data["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Verify sessions endpoint lists the stored DB session
+    sess_resp = client.get("/api/v1/auth/sessions", headers=headers)
+    assert sess_resp.status_code == 200
+    sessions = sess_resp.json()
+    assert len(sessions) == 1
+    assert sessions[0]["login_method"] == "register"
+    assert sessions[0]["revoked_at"] is None
+
+    # Logout revokes the session in DB
+    logout_resp = client.post("/api/v1/auth/logout", headers=headers)
+    assert logout_resp.status_code == 200
+
+    # Revoked token must now be rejected with 401
+    after_logout = client.get("/api/v1/auth/me", headers=headers)
+    assert after_logout.status_code == 401

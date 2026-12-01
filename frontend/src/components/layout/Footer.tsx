@@ -1,8 +1,16 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/lib/auth-context';
+import { useLanguage } from '@/lib/language-context';
 import { Scale, ShieldCheck, HeartHandshake, BookOpen } from 'lucide-react';
 
 export default function Footer() {
+  const { user } = useAuth();
+  const { t } = useLanguage();
+  const uploadHref = user ? '/upload' : '/auth?redirect=/upload';
+  const dashboardHref = user ? '/dashboard' : '/auth?redirect=/dashboard';
   return (
     <footer className="bg-[#FAF6F0] border-t border-[#D8D0C3] mt-20 text-[#252B29]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -14,11 +22,11 @@ export default function Footer() {
                 <Scale className="w-4 h-4" />
               </div>
               <span className="font-serif text-2xl font-bold tracking-tight text-[#173D32]">
-                LEXORA
+                {t('appName')}
               </span>
             </div>
             <p className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">
-              Understand Your Rights. Understand Your Documents.
+              {t('tagline')}
             </p>
             <p className="text-sm text-[#77766E] max-w-md leading-relaxed">
               An advanced AI legal companion crafted for ordinary citizens. Transforming dense legal jargon 
@@ -31,11 +39,11 @@ export default function Footer() {
           <div className="space-y-3">
             <h4 className="font-serif text-base font-semibold text-[#173D32]">Capabilities</h4>
             <ul className="space-y-2 text-sm text-[#77766E]">
-              <li><Link href="/upload" className="hover:text-[#173D32] transition-colors">Document Simplifier</Link></li>
-              <li><Link href="/dashboard" className="hover:text-[#173D32] transition-colors">Risk Detection Studio</Link></li>
-              <li><Link href="/dashboard" className="hover:text-[#173D32] transition-colors">Missing-Clause Checker</Link></li>
-              <li><Link href="/dashboard" className="hover:text-[#173D32] transition-colors">Multilingual RAG Assistant</Link></li>
-              <li><Link href="/dashboard" className="hover:text-[#173D32] transition-colors">Downloadable Legal Briefs</Link></li>
+              <li><Link href={uploadHref} className="hover:text-[#173D32] transition-colors">Document Simplifier</Link></li>
+              <li><Link href={dashboardHref} className="hover:text-[#173D32] transition-colors">Risk Detection Studio</Link></li>
+              <li><Link href={dashboardHref} className="hover:text-[#173D32] transition-colors">Missing-Clause Checker</Link></li>
+              <li><Link href={dashboardHref} className="hover:text-[#173D32] transition-colors">Multilingual RAG Assistant</Link></li>
+              <li><Link href={dashboardHref} className="hover:text-[#173D32] transition-colors">Downloadable Legal Briefs</Link></li>
             </ul>
           </div>
 
@@ -63,8 +71,7 @@ export default function Footer() {
         <div className="mt-10 pt-6 border-t border-[#D8D0C3]/80">
           <div className="bg-[#EAE1D1]/60 p-4 rounded border border-[#D8D0C3] text-xs text-[#77766E] leading-relaxed">
             <strong className="text-[#173D32] font-semibold">LEGAL SAFETY NOTICE & DISCLAIMER: </strong>
-            LEXORA is an educational legal information assistant developed to demystify complex contract language. 
-            LEXORA does not provide formal legal advice, establish attorney-client privilege, or make determinations on the 
+            {t('disclaimer')} LEXORA does not provide formal legal advice, establish attorney-client privilege, or make determinations on the 
             statutory validity or invalidity of any agreement. Findings represent potential contractual risks requiring 
             professional review. Citizens are strongly encouraged to consult an authorized legal advocate or bar-certified attorney 
             before signing or executing legally binding instruments.

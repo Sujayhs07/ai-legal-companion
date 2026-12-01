@@ -1,18 +1,26 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
-from app.core.database import engine, Base
+from app.core.init_db import init_db
 from app.api import auth, documents, analysis, chat, reports
 
-# Create tables automatically
-Base.metadata.create_all(bind=engine)
+# Ensure database schema & seed data exist before handling requests
+init_db()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="LEXORA — AI Legal Companion: Multilingual Document Simplification, Risk & Missing-Clause Detection for Citizens",
-    openapi_url="/api/v1/openapi.json"
+    openapi_url="/api/v1/openapi.json",
+    lifespan=lifespan,
 )
 
 # CORS setup

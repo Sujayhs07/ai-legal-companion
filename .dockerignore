@@ -1,0 +1,54 @@
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+.lexora_secret
+backend/.lexora_secret
+
+# Python environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases & runtime files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/uploads/
+backend/reports/
+backend/sample_documents/*.pdf
+uploads/
+reports/
+
+# Frontend artifacts
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# Docs, logs & workspace tooling
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.agent/
+.agents/
+.gemini/
+.gsd/
+adapters/
+scripts/
+GSD-STYLE.md
+PROJECT_RULES.md
+VERSION
+model_capabilities.yaml

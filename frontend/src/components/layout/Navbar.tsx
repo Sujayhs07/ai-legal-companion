@@ -2,15 +2,21 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useLanguage } from '@/lib/language-context';
-import { Scale, FileText, ShieldAlert, Sparkles, LogIn, LogOut, Globe, User } from 'lucide-react';
+import { Scale, LogIn, LogOut, User } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { user, logout, demoLogin } = useAuth();
+  const router = useRouter();
+  const { user, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/');
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-[#F3EBDD]/95 backdrop-blur-sm border-b border-[#D8D0C3] transition-all">
@@ -23,10 +29,10 @@ export default function Navbar() {
             </div>
             <div>
               <span className="font-serif text-2xl font-bold tracking-tight text-[#173D32]">
-                LEXORA
+                {t('appName')}
               </span>
               <span className="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-widest text-[#B77B50] font-semibold border-l border-[#D8D0C3] pl-2">
-                Legal Intelligence
+                {t('legalIntelBadge')}
               </span>
             </div>
           </Link>
@@ -41,22 +47,26 @@ export default function Navbar() {
             >
               {t('navHome')}
             </Link>
-            <Link
-              href="/dashboard"
-              className={`px-3 py-1.5 rounded transition-colors ${
-                pathname.startsWith('/dashboard') ? 'text-[#173D32] font-semibold bg-[#EAE1D1]' : 'text-[#77766E] hover:text-[#173D32]'
-              }`}
-            >
-              {t('navDashboard')}
-            </Link>
-            <Link
-              href="/upload"
-              className={`px-3 py-1.5 rounded transition-colors ${
-                pathname === '/upload' ? 'text-[#173D32] font-semibold bg-[#EAE1D1]' : 'text-[#77766E] hover:text-[#173D32]'
-              }`}
-            >
-              {t('navUpload')}
-            </Link>
+            {user && (
+              <>
+                <Link
+                  href="/dashboard"
+                  className={`px-3 py-1.5 rounded transition-colors ${
+                    pathname.startsWith('/dashboard') ? 'text-[#173D32] font-semibold bg-[#EAE1D1]' : 'text-[#77766E] hover:text-[#173D32]'
+                  }`}
+                >
+                  {t('navDashboard')}
+                </Link>
+                <Link
+                  href="/upload"
+                  className={`px-3 py-1.5 rounded transition-colors ${
+                    pathname === '/upload' ? 'text-[#173D32] font-semibold bg-[#EAE1D1]' : 'text-[#77766E] hover:text-[#173D32]'
+                  }`}
+                >
+                  {t('navUpload')}
+                </Link>
+              </>
+            )}
           </nav>
 
           {/* Right Actions: Language Switcher & Auth */}
@@ -67,7 +77,7 @@ export default function Navbar() {
                 onClick={() => setLanguage('en')}
                 className={`px-2 py-1 rounded transition-all ${
                   language === 'en'
-                    ? 'bg-[#173D32] text-[#FFFFFF] font-medium shadow-xs'
+                    ? 'bg-[#173D32] text-[#FFFFFF] font-medium shadow-sm'
                     : 'text-[#77766E] hover:text-[#173D32]'
                 }`}
                 title="English"
@@ -78,7 +88,7 @@ export default function Navbar() {
                 onClick={() => setLanguage('kn')}
                 className={`px-2 py-1 rounded transition-all ${
                   language === 'kn'
-                    ? 'bg-[#173D32] text-[#FFFFFF] font-medium shadow-xs'
+                    ? 'bg-[#173D32] text-[#FFFFFF] font-medium shadow-sm'
                     : 'text-[#77766E] hover:text-[#173D32]'
                 }`}
                 title="ಕನ್ನಡ (Kannada)"
@@ -89,7 +99,7 @@ export default function Navbar() {
                 onClick={() => setLanguage('hi')}
                 className={`px-2 py-1 rounded transition-all ${
                   language === 'hi'
-                    ? 'bg-[#173D32] text-[#FFFFFF] font-medium shadow-xs'
+                    ? 'bg-[#173D32] text-[#FFFFFF] font-medium shadow-sm'
                     : 'text-[#77766E] hover:text-[#173D32]'
                 }`}
                 title="हिन्दी (Hindi)"
@@ -109,28 +119,21 @@ export default function Navbar() {
                   <span className="font-medium max-w-[120px] truncate">{user.full_name}</span>
                 </Link>
                 <button
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="p-1.5 text-[#77766E] hover:text-[#992E2E] rounded transition-colors"
-                  title="Sign out"
+                  title={t('navSignOut')}
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
               <div className="flex items-center space-x-2">
-                <button
-                  onClick={() => demoLogin()}
-                  className="text-xs bg-[#FAF6F0] hover:bg-[#FFFFFF] text-[#173D32] border border-[#B77B50]/50 px-2.5 py-1.5 rounded font-medium transition-colors"
-                  title="Quick 1-Click Evaluator Login"
-                >
-                  Quick Demo
-                </button>
                 <Link
                   href="/auth"
                   className="text-xs bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] px-3 py-1.5 rounded font-medium transition-colors flex items-center space-x-1 shadow-sm"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign In</span>
+                  <span>{t('navSignIn')}</span>
                 </Link>
               </div>
             )}

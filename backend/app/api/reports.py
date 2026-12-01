@@ -79,11 +79,16 @@ def download_report(
         raise HTTPException(status_code=404, detail="Document not found.")
 
     latest_report = db.query(GeneratedReport).filter(GeneratedReport.document_id == document_id).order_by(GeneratedReport.created_at.desc()).first()
-    if not latest_report or not Path(latest_report.file_path).exists():
-        # Auto-generate if missing
+    if (
+        not latest_report
+        or not Path(latest_report.file_path).exists()
+        or (doc.analysis and latest_report.created_at < doc.analysis.created_at)
+    ):
+        # Auto-generate if missing or stale after re-analysis, then serve the PDF FileResponse
         if doc.analysis:
-            return generate_report(document_id=document_id, db=db, current_user=current_user)
-        raise HTTPException(status_code=404, detail="No report found. Please analyze the document first.")
+            latest_report = generate_report(document_id=document_id, db=db, current_user=current_user)
+        else:
+            raise HTTPException(status_code=404, detail="No report found. Please analyze the document first.")
 
     return FileResponse(
         path=latest_report.file_path,

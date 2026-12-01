@@ -14,14 +14,15 @@ import {
 
 export default function LandingPage() {
   const router = useRouter();
-  const { user, demoLogin } = useAuth();
+  const { user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
 
   const handleQuickSample = async (sampleId: number) => {
+    if (!user) {
+      router.push('/auth?redirect=/dashboard');
+      return;
+    }
     try {
-      if (!user) {
-        await demoLogin();
-      }
       const doc = await api.loadSampleDocument(sampleId);
       router.push(`/studio/${doc.id}`);
     } catch (e) {
@@ -39,7 +40,7 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 text-center space-y-6">
-        <div className="inline-flex items-center space-x-2 bg-[#FAF6F0] border border-[#B77B50]/40 rounded-full px-4 py-1.5 text-xs text-[#173D32] shadow-xs">
+        <div className="inline-flex items-center space-x-2 bg-[#FAF6F0] border border-[#B77B50]/40 rounded-full px-4 py-1.5 text-xs text-[#173D32] shadow-sm">
           <Scale className="w-3.5 h-3.5 text-[#B77B50]" />
           <span className="font-medium tracking-wide">
             {language === 'kn' ? 'ನಾಗರಿಕರ ಎಐ ಕಾನೂನು ಸಹಾಯಕ' : language === 'hi' ? 'नागरिकों का एआई कानूनी साथी' : 'AI Legal Intelligence for Citizens'}
@@ -69,10 +70,10 @@ export default function LandingPage() {
         {/* CTA Button Group */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
           <Link
-            href="/upload"
+            href={user ? '/upload' : '/auth?redirect=/upload'}
             className="w-full sm:w-auto px-7 py-3.5 bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] rounded font-medium text-sm transition-all shadow-paper-sm flex items-center justify-center space-x-2 group"
           >
-            <span>Analyze Your Document</span>
+            <span>{user ? t('heroCtaAuthed') : t('heroCtaGuest')}</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-[#B77B50]" />
           </Link>
           <button
@@ -80,7 +81,7 @@ export default function LandingPage() {
             className="w-full sm:w-auto px-6 py-3.5 bg-[#FAF6F0] hover:bg-[#FFFFFF] text-[#173D32] border border-[#B77B50] rounded font-medium text-sm transition-all shadow-paper-sm flex items-center justify-center space-x-2"
           >
             <Sparkles className="w-4 h-4 text-[#B77B50]" />
-            <span>Try Sample Rental Agreement</span>
+            <span>{user ? t('heroSampleAuthed') : t('heroSampleGuest')}</span>
           </button>
         </div>
 
@@ -88,7 +89,7 @@ export default function LandingPage() {
         <div className="pt-3 flex items-center justify-center space-x-4 text-xs text-[#77766E]">
           <span className="flex items-center space-x-1">
             <Globe2 className="w-3.5 h-3.5 text-[#B77B50]" />
-            <span>Supported Dialects:</span>
+            <span>{t('supportedDialects')}</span>
           </span>
           <button onClick={() => setLanguage('en')} className={`underline hover:text-[#173D32] ${language === 'en' ? 'font-bold text-[#173D32]' : ''}`}>English</button>
           <span>•</span>
@@ -103,17 +104,17 @@ export default function LandingPage() {
         <div className="bg-[#FAF6F0] border border-[#D8D0C3] rounded-lg p-6 sm:p-8 shadow-paper-sm">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-[#D8D0C3] gap-4">
             <div>
-              <span className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">Immediate Demonstration</span>
-              <h3 className="font-serif text-2xl font-bold text-[#173D32]">Test Real-World Problematic Documents</h3>
+              <span className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">{t('demoBadge')}</span>
+              <h3 className="font-serif text-2xl font-bold text-[#173D32]">{t('demoHeading')}</h3>
               <p className="text-sm text-[#77766E] mt-1">
-                Explore pre-loaded authentic contracts containing harsh clauses, unfair bonds, and missing safeguards.
+                {t('demoSubtitle')}
               </p>
             </div>
             <Link
-              href="/dashboard"
+              href={user ? '/dashboard' : '/auth?redirect=/dashboard'}
               className="text-xs font-semibold text-[#173D32] hover:text-[#B77B50] flex items-center space-x-1"
             >
-              <span>View All In Dashboard</span>
+              <span>{user ? t('viewAllDashboard') : t('signInDashboard')}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -142,7 +143,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[#D8D0C3]/60 flex items-center justify-between text-xs font-medium text-[#173D32]">
-                <span>Load in Analysis Studio</span>
+                <span>{t('loadInStudio')}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-[#B77B50]" />
               </div>
             </div>
@@ -170,7 +171,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[#D8D0C3]/60 flex items-center justify-between text-xs font-medium text-[#173D32]">
-                <span>Load in Analysis Studio</span>
+                <span>{t('loadInStudio')}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-[#B77B50]" />
               </div>
             </div>
@@ -198,7 +199,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[#D8D0C3]/60 flex items-center justify-between text-xs font-medium text-[#173D32]">
-                <span>Load in Analysis Studio</span>
+                <span>{t('loadInStudio')}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-[#B77B50]" />
               </div>
             </div>
@@ -211,7 +212,7 @@ export default function LandingPage() {
         <div className="text-center space-y-2">
           <span className="text-xs uppercase tracking-widest text-[#B77B50] font-semibold">The Architecture of Clarity</span>
           <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#173D32]">
-            How LEXORA Protects Ordinary Citizens
+            {t('howItWorksTitle')}
           </h2>
           <p className="text-sm text-[#77766E] max-w-xl mx-auto">
             A methodical document intelligence pipeline designed to reveal hidden contractual exposures before you sign.
@@ -224,7 +225,7 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded bg-[#173D32] text-[#F3EBDD] font-serif text-xl font-bold flex items-center justify-center">
               1
             </div>
-            <h3 className="font-serif text-xl font-bold text-[#173D32]">Ingest & Extract</h3>
+            <h3 className="font-serif text-xl font-bold text-[#173D32]">{t('step1Title')}</h3>
             <p className="text-sm text-[#77766E] leading-relaxed">
               Upload PDF, Word document, or scanned image. Advanced parsing cleans formatting and extracts clause boundaries with page coordinate tracking.
             </p>
@@ -235,7 +236,7 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded bg-[#315D49] text-[#F3EBDD] font-serif text-xl font-bold flex items-center justify-center">
               2
             </div>
-            <h3 className="font-serif text-xl font-bold text-[#173D32]">Audit & Diagnose</h3>
+            <h3 className="font-serif text-xl font-bold text-[#173D32]">{t('step2Title')}</h3>
             <p className="text-sm text-[#77766E] leading-relaxed">
               Deep legal heuristics evaluate severe risks (forfeitures, non-competes, one-sided indemnity) and audit missing statutory safeguards against standard checklists.
             </p>
@@ -246,7 +247,7 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded bg-[#B77B50] text-[#FFFFFF] font-serif text-xl font-bold flex items-center justify-center">
               3
             </div>
-            <h3 className="font-serif text-xl font-bold text-[#173D32]">Interactive Studio</h3>
+            <h3 className="font-serif text-xl font-bold text-[#173D32]">{t('step3Title')}</h3>
             <p className="text-sm text-[#77766E] leading-relaxed">
               Review findings in an interactive split-screen studio. Click any risk finding to jump directly to the passage, converse in your regional language, and export a formal PDF brief.
             </p>
@@ -310,16 +311,16 @@ export default function LandingPage() {
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
         <div className="bg-[#EAE1D1]/70 border border-[#D8D0C3] rounded-lg p-8 space-y-4">
           <ShieldCheck className="w-10 h-10 text-[#173D32] mx-auto" />
-          <h3 className="font-serif text-2xl font-bold text-[#173D32]">Citizen Privacy & Ethical Safeguards</h3>
+          <h3 className="font-serif text-2xl font-bold text-[#173D32]">{t('privacyTitle')}</h3>
           <p className="text-sm text-[#77766E] max-w-xl mx-auto leading-relaxed">
             Legal documents often contain highly sensitive personal and financial information. LEXORA enforces strict user-level data isolation, allows instant document deletion, and does not sell or distribute citizen documents to third parties.
           </p>
           <div className="pt-2">
             <Link
-              href="/upload"
+              href={user ? '/upload' : '/auth?redirect=/upload'}
               className="inline-flex items-center space-x-2 text-sm font-semibold text-[#173D32] hover:text-[#B77B50]"
             >
-              <span>Get Started Now</span>
+              <span>{user ? t('getStartedNow') : t('signInGetStarted')}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

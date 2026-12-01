@@ -18,7 +18,7 @@ class RiskDetector:
             heading = chunk.get("clause_heading", "Clause Analysis")
 
             # 1. Unilateral / Immediate Termination without cure period
-            if re.search(r'(terminate\s+(?:immediately|forthwith|without\s+notice|at\s+any\s+time\s+without\s+cause))', text, re.I):
+            if re.search(r'(terminate(?:\s+(?:this|the)\s+(?:agreement|contract|lease|employment))?\s+(?:immediately|forthwith|without\s+notice|at\s+any\s+time\s+without\s+cause))', text, re.I):
                 findings.append({
                     "clause_reference": f"{heading} (Page {page_num})",
                     "page_number": page_num,
@@ -107,7 +107,7 @@ class RiskDetector:
                 })
 
             # 6. Unlimited Indemnity / One-sided Liability Waiver
-            if re.search(r'(indemnify\s+(?:and\s+hold\s+harmless\s+)?against\s+all\s+(?:claims|losses|damages)|sole\s+and\s+exclusive\s+liability|disclaim\s+all\s+liability)', text, re.I):
+            if re.search(r'(indemnify\s+(?:and\s+hold\s+harmless\s+)?(?:the\s+\w+(?:\s+\w+)?\s+)?against\s+all\s+(?:claims|losses|damages)|sole\s+and\s+exclusive\s+liability|disclaim\s+all\s+liability)', text, re.I):
                 findings.append({
                     "clause_reference": f"{heading} (Page {page_num})",
                     "page_number": page_num,

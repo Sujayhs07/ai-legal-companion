@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useLanguage } from '@/lib/language-context';
+import RequireAuth from '@/components/auth/RequireAuth';
 import { api } from '@/lib/api';
 import { DocumentItem, AnalysisResult, RiskFinding } from '@/lib/types';
 import { 
@@ -13,11 +14,19 @@ import {
 } from 'lucide-react';
 
 export default function RiskCenterPage() {
+  return (
+    <RequireAuth>
+      <RiskCenterContent />
+    </RequireAuth>
+  );
+}
+
+function RiskCenterContent() {
   const params = useParams();
   const documentId = Number(params.id);
 
-  const { user, loading: authLoading, demoLogin } = useAuth();
-  const { language, setLanguage } = useLanguage();
+  const { user } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
 
   const [document, setDocument] = useState<DocumentItem | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
@@ -25,16 +34,19 @@ export default function RiskCenterPage() {
   const [severityFilter, setSeverityFilter] = useState<string>('All');
 
   useEffect(() => {
+    if (!user) return;
     const fetchData = async () => {
       try {
         setLoading(true);
-        if (!user && !authLoading) {
-          await demoLogin();
-        }
         const doc = await api.getDocument(documentId);
         setDocument(doc);
-        const res = await api.getAnalysis(documentId);
-        setAnalysis(res);
+        try {
+          const res = await api.getAnalysis(documentId);
+          setAnalysis(res);
+        } catch {
+          const generated = await api.analyzeDocument(documentId);
+          setAnalysis(generated);
+        }
       } catch (e) {
         console.error('Failed to load risk center', e);
       } finally {
@@ -42,7 +54,7 @@ export default function RiskCenterPage() {
       }
     };
     fetchData();
-  }, [documentId, user, authLoading]);
+  }, [documentId, user]);
 
   const filteredRisks = analysis?.risks?.filter(r => {
     return severityFilter === 'All' || r.severity === severityFilter;
@@ -57,6 +69,17 @@ export default function RiskCenterPage() {
     );
   }
 
+  if (!document) {
+    return (
+      <div className="max-w-2xl mx-auto p-12 text-center space-y-4">
+        <h3 className="font-serif text-2xl font-bold text-[#173D32]">Document Not Found</h3>
+        <Link href="/dashboard" className="text-xs text-[#B77B50] underline font-semibold">
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Breadcrumb & Navigation Header */}
@@ -67,11 +90,11 @@ export default function RiskCenterPage() {
             className="text-xs text-[#77766E] hover:text-[#173D32] flex items-center space-x-1 mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Split-Screen Studio</span>
+            <span>{t('backToStudio')}</span>
           </Link>
           <span className="text-xs uppercase tracking-widest text-[#992E2E] font-semibold">Evidence-Grounded Center</span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#173D32]">
-            Risk Detection Center
+            {t('riskCenterTitle')}
           </h1>
           <p className="text-sm text-[#77766E] mt-1">
             Comprehensive audit of potential contractual liabilities, penalty traps, and unfair restraints for: <strong>{document?.title}</strong>
@@ -107,7 +130,7 @@ export default function RiskCenterPage() {
             className="px-3 py-1.5 bg-[#173D32] hover:bg-[#315D49] text-[#FFFFFF] rounded text-xs font-semibold flex items-center space-x-1"
           >
             <Download className="w-3.5 h-3.5 text-[#B77B50]" />
-            <span>Export Brief</span>
+            <span>{t('btnExportBrief')}</span>
           </button>
         </div>
       </div>

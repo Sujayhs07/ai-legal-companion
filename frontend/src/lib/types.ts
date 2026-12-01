@@ -4,6 +4,8 @@ export interface User {
   id: number;
   email: string;
   full_name: string;
+  account_type?: string;
+  last_login_at?: string | null;
 }
 
 export interface DocumentChunk {

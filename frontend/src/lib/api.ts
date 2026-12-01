@@ -23,11 +23,21 @@ export const api = {
     const data = await res.json();
     if (typeof window !== 'undefined') {
       localStorage.setItem('lexora_token', data.access_token);
-      localStorage.setItem('lexora_user', JSON.stringify({ id: data.user_id, email: data.email, full_name: data.full_name }));
+      localStorage.setItem('lexora_user', JSON.stringify({
+        id: data.user_id,
+        email: data.email,
+        full_name: data.full_name,
+        account_type: data.account_type || 'demo',
+      }));
     }
     return {
       access_token: data.access_token,
-      user: { id: data.user_id, email: data.email, full_name: data.full_name }
+      user: {
+        id: data.user_id,
+        email: data.email,
+        full_name: data.full_name,
+        account_type: data.account_type || 'demo',
+      }
     };
   },
 
@@ -41,7 +51,12 @@ export const api = {
     const data = await res.json();
     if (typeof window !== 'undefined') {
       localStorage.setItem('lexora_token', data.access_token);
-      localStorage.setItem('lexora_user', JSON.stringify({ id: data.user_id, email: data.email, full_name: data.full_name }));
+      localStorage.setItem('lexora_user', JSON.stringify({
+        id: data.user_id,
+        email: data.email,
+        full_name: data.full_name,
+        account_type: data.account_type || 'standard',
+      }));
     }
     return data;
   },
@@ -56,9 +71,33 @@ export const api = {
     const data = await res.json();
     if (typeof window !== 'undefined') {
       localStorage.setItem('lexora_token', data.access_token);
-      localStorage.setItem('lexora_user', JSON.stringify({ id: data.user_id, email: data.email, full_name: data.full_name }));
+      localStorage.setItem('lexora_user', JSON.stringify({
+        id: data.user_id,
+        email: data.email,
+        full_name: data.full_name,
+        account_type: data.account_type || 'standard',
+      }));
     }
     return data;
+  },
+
+  async logout(): Promise<void> {
+    try {
+      const headers = getAuthHeader();
+      if (headers.Authorization) {
+        await fetch(`${API_BASE}/auth/logout`, {
+          method: 'POST',
+          headers,
+        });
+      }
+    } catch {
+      // Ignore network errors during logout cleanup
+    } finally {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('lexora_token');
+        localStorage.removeItem('lexora_user');
+      }
+    }
   },
 
   async getMe(): Promise<User> {

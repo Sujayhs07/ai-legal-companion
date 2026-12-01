@@ -29,16 +29,16 @@ class DocumentClassifier:
     def classify(text: str, filename: str = "") -> str:
         combined = f"{filename} {text}".lower()
         
-        # Check explicit title patterns first
-        if any(w in combined for w in ["lease agreement", "rent agreement", "tenancy agreement", "residential lease"]):
+        # Check explicit title/phrase patterns first using word boundaries
+        if re.search(r'\b(?:lease agreement|rent agreement|tenancy agreement|residential lease)\b', combined):
             return "Rental / Lease Agreement"
-        if any(w in combined for w in ["employment agreement", "employment contract", "appointment letter", "offer of employment"]):
+        if re.search(r'\b(?:employment agreement|employment contract|appointment letter|offer of employment)\b', combined):
             return "Employment Contract"
-        if any(w in combined for w in ["non-disclosure", "confidentiality agreement", "nda"]):
+        if re.search(r'\b(?:non-disclosure|confidentiality agreement|nda)\b', combined):
             return "Non-Disclosure Agreement (NDA)"
-        if any(w in combined for w in ["loan agreement", "promissory note", "facility agreement"]):
+        if re.search(r'\b(?:loan agreement|promissory note|facility agreement)\b', combined):
             return "Consumer Loan Agreement"
-        if any(w in combined for w in ["service agreement", "consulting agreement", "freelance agreement"]):
+        if re.search(r'\b(?:service agreement|consulting agreement|freelance agreement)\b', combined):
             return "Freelance / Service Agreement"
 
         # Score based on keyword frequencies
