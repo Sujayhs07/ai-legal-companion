@@ -138,8 +138,6 @@ Even though **LEXORA** can optionally use Gemini under the hood when `GEMINI_API
 2. **Tech Employment Agreement & Service Bond**: Mandatory 3-year bond with ₹5 Lakh liquidated damages penalty, 2-year post-termination non-compete, and 24/7 on-call availability.
 3. **Mutual Non-Disclosure Agreement**: Perpetual confidentiality, missing public domain exclusions, and absence of dispute resolution venue.
 
-> For manual file-upload testing, local Karnataka Government SHCIL e-Stamp and Physical Stamp Paper demo PDFs can be placed in `sample_pdfs/` (ignored from Git via `.gitignore`).
-
 ---
 
 ## 4. Technology Stack
@@ -228,18 +226,17 @@ Lexora - AI LAW ASSISTANT/
 ├── docker-compose.yml                 # Multi-container orchestration (backend + frontend)
 ├── Dockerfile                         # Backend container build definition
 ├── .env                               # Local backend environment variables (gitignored)
-├── sample_pdfs/                       # Local demo Karnataka e-Stamp & Stamp Paper PDFs (gitignored)
 │
 ├── backend/
 │   ├── requirements.txt               # Python backend dependencies
+│   ├── sample_documents/              # Built-in Indian legal sample contracts (.txt)
 │   ├── app/
 │   │   ├── main.py                    # FastAPI app entry point, CORS, lifespan, routers
 │   │   ├── core/                      # Config (.env), security/JWT auth, SQLite/DB setup
 │   │   ├── models/                    # SQLAlchemy ORM models (users, sessions, documents, reports)
 │   │   ├── schemas/                   # Pydantic request/response schemas
 │   │   ├── api/                       # Versioned REST endpoints (auth, documents, chat, samples)
-│   │   ├── services/                  # PDF/DOCX extraction, deterministic + Gemini analysis, PDF export
-│   │   └── sample_documents/          # Built-in Indian legal templates & Karnataka stamp generators
+│   │   └── services/                  # PDF/DOCX extraction, deterministic + Gemini analysis, PDF export
 │   └── tests/
 │       └── test_backend.py            # Automated backend API & analysis test suite
 │
