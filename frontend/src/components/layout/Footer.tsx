@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Editorial Footer & Legal Safety Disclaimer (`Footer`).
+ *
+ * What: Renders brand overview, capability links (routed to `/auth` when signed out),
+ *       citizen privacy highlights, and the mandatory non-legal-advice disclaimer.
+ * Why: Ensures every page clearly communicates LEXORA's educational scope and routes
+ *      unauthenticated capability clicks through Sign In.
+ * Used by: `frontend/src/app/layout.tsx`.
+ */
+
 import React from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';

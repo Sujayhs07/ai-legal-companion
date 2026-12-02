@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Authenticated Citizen Document Dashboard (`/dashboard`).
+ *
+ * What: Displays summary metrics, synthetic sample loaders, search/category filters,
+ *       and the user's isolated document list with direct links to Studio, Risks,
+ *       Missing Clauses, Report Briefs, and deletion.
+ * Why: Gives signed-in citizens a central workspace to manage and revisit their contracts.
+ * Used by: Route `/dashboard`, protected by `<RequireAuth>`.
+ */
+
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

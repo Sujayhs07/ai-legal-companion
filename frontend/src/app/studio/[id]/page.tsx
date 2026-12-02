@@ -1,5 +1,17 @@
 'use client';
 
+/**
+ * Split-Screen AI Analysis Studio (`/studio/[id]`).
+ *
+ * What: Left pane displays searchable original contract passages (`DocumentChunk`s);
+ *       right pane provides tabbed views for Plain-Language Overview, Obligations & Rights,
+ *       Risks (with "View Passage" jump-to-clause), Missing Clauses, Ambiguous Legalese,
+ *       and grounded multilingual RAG Chat.
+ * Why: Lets citizens inspect AI findings side-by-side against exact contract clauses
+ *      and switch between English, Kannada, and Hindi in real time.
+ * Used by: Route `/studio/[id]`, protected by `<RequireAuth>`.
+ */
+
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';

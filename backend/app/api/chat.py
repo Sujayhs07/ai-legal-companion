@@ -1,3 +1,13 @@
+"""
+Document-Grounded RAG Chat API Router (`/api/v1/chat`).
+
+What: Accepts citizen questions in English (`en`), Kannada (`kn`), or Hindi (`hi`),
+      passes document chunks + recent conversation history to `AIEngine.chat_rag`,
+      and persists both user and assistant messages with clause citations.
+Why: Enables interactive Q&A strictly grounded in the uploaded contract's passages.
+Used by: Mounted in `main.py`; called by the "AI Guidance" tab in `studio/[id]/page.tsx`.
+"""
+
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -17,6 +27,7 @@ async def send_chat_message(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Stores the user's question, synthesizes a grounded answer with citations, and persists the reply."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -85,6 +96,7 @@ def get_chat_history(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Returns chronological chat messages and citations for a document owned by the caller."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")

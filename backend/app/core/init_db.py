@@ -1,3 +1,13 @@
+"""
+Database Initialization, Lightweight Schema Upgrade & Demo Account Seeder.
+
+What: Creates all SQLAlchemy tables, adds newly introduced `users` columns if upgrading
+      an older SQLite file, and ensures the Demo Account (`citizen@lexora.legal`) exists.
+Why: Guarantees both fresh deployments and existing `lexora.db` files stay in sync with
+     the ORM models without requiring manual migration commands.
+Used by: `app/main.py` at startup, `run_lexora.bat`, `run_lexora.ps1`, or `python -m app.core.init_db`.
+"""
+
 from sqlalchemy import inspect, text
 from app.core.database import Base, SessionLocal, engine
 from app.core.security import get_password_hash

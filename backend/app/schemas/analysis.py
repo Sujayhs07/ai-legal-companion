@@ -1,3 +1,12 @@
+"""
+Document Analysis Pydantic Schemas.
+
+What: Defines structured response models for obligations, rights, ambiguous legalese,
+      multilingual risk findings, missing-clause diagnostics, and overall analysis output.
+Why: Guarantees consistent JSON shape between `AIEngine`/`analysis.py` and the Next.js Studio UI.
+Used by: `app/api/analysis.py`.
+"""
+
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from datetime import datetime

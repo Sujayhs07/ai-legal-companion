@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Global Authentication Context (`AuthProvider` & `useAuth`).
+ *
+ * What: Holds the authenticated `User` state, verifies any saved `lexora_token` against
+ *       `/api/v1/auth/me` on initial mount, and exposes `login`, `register`, `demoLogin`, `logout`.
+ * Why: Ensures unauthenticated or expired sessions cannot access protected routes and
+ *      syncs sign-in/sign-out across Navbar, Footer, and protected pages.
+ * Used by: `app/layout.tsx`, `RequireAuth.tsx`, `Navbar.tsx`, `Footer.tsx`, and all pages.
+ */
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from './types';
 import { api } from './api';

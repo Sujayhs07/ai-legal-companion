@@ -108,6 +108,8 @@ flowchart TD
 2. **Tech Employment Agreement & Service Bond**: Mandatory 3-year bond with ₹5 Lakh liquidated damages penalty, 2-year post-termination non-compete, and 24/7 on-call availability.
 3. **Mutual Non-Disclosure Agreement**: Perpetual confidentiality, missing public domain exclusions, and absence of dispute resolution venue.
 
+> For manual file-upload testing, local Karnataka Government SHCIL e-Stamp and Physical Stamp Paper demo PDFs can be placed in `sample_pdfs/` (ignored from Git via `.gitignore`).
+
 ---
 
 ## 3. Technology Stack
@@ -136,6 +138,11 @@ Double-click `run_lexora.bat` or run:
 Both scripts automatically set up `venv` and `frontend/node_modules` if missing, initialize/upgrade the SQLite database (`python -m app.core.init_db`), start both servers, and open `http://localhost:3000`.
 
 ### Option B: Manual Startup
+
+#### 0. Environment Configuration (Local)
+- **Backend / Docker (`.env`):** Copy `.env.example` to `.env` in the repository root and set `SECRET_KEY` (and optionally `GEMINI_API_KEY`; leave blank for offline deterministic mode).
+- **Frontend (`frontend/.env.local`):** Set `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1` and `BACKEND_INTERNAL_URL=http://127.0.0.1:8000`.
+*(Both `.env` and `frontend/.env.local` are excluded from Git in `.gitignore`.)*
 
 #### 1. Backend Setup
 ```powershell
@@ -181,6 +188,12 @@ docker compose up --build
 
 ---
 
-## 6. Legal Safety & Disclaimer
+## 6. Project Structure & Code Documentation
+
+All backend modules (`backend/app/core/`, `models/`, `schemas/`, `api/`, `services/`) and frontend modules (`frontend/src/lib/`, `components/`, `app/`) include file-level and function-level comments describing **what** each module does, **why** it is implemented that way, and **where** it is used.
+
+---
+
+## 7. Legal Safety & Disclaimer
 
 > **IMPORTANT NOTICE:** LEXORA is an educational legal information assistant developed to demystify complex contract language for citizens. LEXORA does not provide formal legal advice, establish attorney-client privilege, or make binding determinations on statutory validity. Citizens should always consult an authorized legal advocate or attorney before signing binding agreements.

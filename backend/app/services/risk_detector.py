@@ -1,3 +1,14 @@
+"""
+Evidence-Grounded Contractual Risk Detector (`RiskDetector`).
+
+What: Scans segmented document chunks against citizen-protection legal rules
+      (unilateral termination, deposit forfeiture/penalties, post-employment non-competes,
+      service bonds, unrestricted landlord entry, one-sided indemnity, unilateral amendments).
+Why: Produces verifiable findings quoting the exact clause excerpt and page number,
+     explaining impact in English/Kannada/Hindi alongside statutory rationale and questions.
+Used by: `app/services/ai_engine.py` (`analyze_document`) and `backend/tests/test_backend.py`.
+"""
+
 import re
 from typing import List, Dict, Any
 
@@ -10,6 +21,7 @@ class RiskDetector:
 
     @staticmethod
     def analyze_chunks(chunks: List[Dict[str, Any]], category: str) -> List[Dict[str, Any]]:
+        """Evaluates each chunk for risky patterns and deduplicates identical clause findings."""
         findings = []
 
         for chunk in chunks:

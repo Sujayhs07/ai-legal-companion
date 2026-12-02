@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Public Landing Page (`/`).
+ *
+ * What: Presents LEXORA's multilingual hero section, interactive sample-contract previews,
+ *       3-stage analysis pipeline overview, feature breakdown, and privacy commitments.
+ * Why: Serves as the only page accessible before sign-in; all action buttons and sample
+ *      cards route unauthenticated visitors to `/auth?redirect=...` rather than auto-logging in.
+ * Used by: Root route `/` in Next.js App Router.
+ */
+
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

@@ -1,3 +1,13 @@
+"""
+FastAPI Route Authentication Dependencies.
+
+What: Extracts and validates the `Authorization: Bearer <token>` JWT header,
+      loads the matching `User` from the database, and checks session revocation.
+Why: Guarantees all document, analysis, chat, and report endpoints require an active,
+     unrevoked login session—preventing unauthenticated or signed-out access.
+Used by: `auth.py` (`/me`, `/logout`, `/sessions`), `documents.py`, `analysis.py`, `chat.py`, `reports.py`.
+"""
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -9,6 +19,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=F
 
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+    """Validates the caller's Bearer JWT and returns the active `User` or raises 401."""
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

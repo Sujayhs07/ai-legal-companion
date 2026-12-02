@@ -1,3 +1,14 @@
+"""
+Multi-Format Document Text Extractor & Clause Segmenter (`DocumentExtractor`).
+
+What: Extracts text and page coordinates from PDF (`PyMuPDF`), Word DOCX (`python-docx`,
+      including tables), plain TXT/MD, and scanned images/PDFs (optional Gemini Vision OCR),
+      then splits the text into numbered/logical clause chunks.
+Why: Preserves exact page numbers and clause headings so every risk finding and RAG chat
+     citation can highlight and scroll directly to the matching passage in Studio.
+Used by: `app/api/documents.py` (`upload_document` and `load_sample_document`).
+"""
+
 import os
 import re
 from pathlib import Path
@@ -37,6 +48,7 @@ class DocumentExtractor:
 
     @staticmethod
     def _extract_pdf(file_path: str) -> List[Dict[str, Any]]:
+        """Extracts selectable text per PDF page via PyMuPDF, falling back to Vision OCR if scanned."""
         chunks = []
         with fitz.open(file_path) as doc:
             for page_idx in range(len(doc)):
@@ -69,6 +81,7 @@ class DocumentExtractor:
 
     @staticmethod
     def _extract_docx(file_path: str) -> List[Dict[str, Any]]:
+        """Extracts paragraphs and table rows from `.docx` files using `python-docx`."""
         doc = DocxDocument(file_path)
         full_text = []
         for para in doc.paragraphs:
@@ -86,12 +99,14 @@ class DocumentExtractor:
 
     @staticmethod
     def _extract_txt(file_path: str) -> List[Dict[str, Any]]:
+        """Reads UTF-8 plain-text contracts and segments them into clause chunks."""
         with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
             text = f.read()
         return DocumentExtractor._segment_text_into_clauses(text, page_number=1)
 
     @staticmethod
     def _extract_image(file_path: str) -> List[Dict[str, Any]]:
+        """Processes uploaded PNG/JPG images via Gemini Vision OCR if configured, else returns image metadata."""
         with Image.open(file_path) as img:
             width, height = img.size
 

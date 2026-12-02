@@ -1,12 +1,27 @@
+"""
+Application Configuration & Environment Settings.
+
+What: Loads environment variables (`.env`), resolves storage directories (`uploads/`,
+      `reports/`, `sample_documents/`), and manages the JWT signing secret.
+Why: Centralizes all tunable parameters in a typed Pydantic Settings object so
+     services never hardcode paths, secrets, or model names.
+Used by: `main.py`, `database.py`, `security.py`, `ai_engine.py`, `extractor.py`, `documents.py`, `reports.py`.
+"""
+
 import os
 import secrets
 from pathlib import Path
 from pydantic_settings import BaseSettings
 
+# Points to `backend/` regardless of the working directory Uvicorn is launched from
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 def _load_or_create_secret_key() -> str:
+    """
+    Returns SECRET_KEY from environment or persists a local dev key in `.lexora_secret`.
+    Why: Prevents `--reload` restarts from regenerating a new key and logging users out.
+    """
     env_key = os.getenv("SECRET_KEY")
     if env_key:
         return env_key
@@ -24,6 +39,7 @@ def _load_or_create_secret_key() -> str:
 
 
 class Settings(BaseSettings):
+    """Typed runtime configuration loaded from environment variables and `.env`."""
     PROJECT_NAME: str = "LEXORA"
     VERSION: str = "1.1.0"
     API_V1_STR: str = "/api/v1"

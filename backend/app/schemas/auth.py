@@ -1,3 +1,12 @@
+"""
+Authentication Pydantic Schemas.
+
+What: Request and response contracts for registration, password login, JWT token
+      payloads, current user profile (`/auth/me`), and session history (`/auth/sessions`).
+Why: Validates incoming credentials and shapes typed JSON responses for the frontend.
+Used by: `app/api/auth.py`.
+"""
+
 from datetime import datetime
 from pydantic import BaseModel
 from typing import Optional

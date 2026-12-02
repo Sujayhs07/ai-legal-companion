@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Top Sticky Editorial Navigation Bar (`Navbar`).
+ *
+ * What: Displays the LEXORA brand mark, auth-aware navigation links (`Home` always;
+ *       `Dashboard` and `Upload` only after sign-in), EN/ಕನ್ನಡ/हिन्दी switcher, and Sign In/Out controls.
+ * Why: Keeps protected workspace links hidden until the user signs in and lets users
+ *      switch languages from any page.
+ * Used by: `frontend/src/app/layout.tsx`.
+ */
+
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';

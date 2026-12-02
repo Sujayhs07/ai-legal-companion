@@ -1,3 +1,14 @@
+"""
+Category-Specific Missing Protective Clause Auditor (`MissingClauseDetector`).
+
+What: Audits extracted contract text against domain checklists (Rental, Employment,
+      NDA, Freelance, Consumer Loan, and General Legal Contract) and returns absent
+      protections in English, Kannada, and Hindi with recommended boilerplate text.
+Why: Contracts often harm citizens by omission (e.g., no deposit refund timeline, no
+     24-hour notice, no APR disclosure, or no liability cap), not just overt traps.
+Used by: `app/services/ai_engine.py` (`analyze_document`) and `backend/tests/test_backend.py`.
+"""
+
 import re
 from typing import List, Dict, Any
 
@@ -230,6 +241,7 @@ class MissingClauseDetector:
 
     @staticmethod
     def detect_missing_clauses(full_text: str, category: str) -> List[Dict[str, Any]]:
+        """Checks `full_text` against the category's checklist and returns unmatched protective clauses."""
         checklist = MissingClauseDetector.CHECKLISTS.get(category)
         if not checklist:
             checklist = MissingClauseDetector.CHECKLISTS["General Legal Contract"]

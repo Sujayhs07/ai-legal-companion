@@ -1,3 +1,13 @@
+"""
+Executive PDF Legal Brief API Router (`/api/v1/reports`).
+
+What: Generates styled ReportLab PDF briefs (`POST /{document_id}/generate`) and
+      serves the PDF binary (`GET /{document_id}/download`).
+Why: Auto-generates or refreshes the PDF if missing or older than the latest analysis,
+     ensuring users always download an up-to-date, user-isolated PDF file.
+Used by: Mounted in `main.py`; called by `api.downloadReport()` across Studio, Risks, Missing, and Report pages.
+"""
+
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
@@ -17,6 +27,7 @@ def generate_report(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Compiles the document's summary, obligations, risks, and missing clauses into a PDF brief."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc or not doc.analysis:
         raise HTTPException(status_code=400, detail="Document must be analyzed before generating a report.")
@@ -74,6 +85,7 @@ def download_report(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Streams the latest PDF brief as `application/pdf`, generating it on demand if missing or stale."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")

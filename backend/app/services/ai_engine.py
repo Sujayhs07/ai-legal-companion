@@ -1,3 +1,14 @@
+"""
+AI Legal Intelligence Orchestrator (`AIEngine`).
+
+What: Coordinates the multi-stage document analysis pipeline (risk detection, missing-clause
+      audit, plain-language simplification, and optional Gemini summary enrichment) as well
+      as document-grounded Q&A (`chat_rag`).
+Why: Guarantees deterministic, reliable legal intelligence offline while optionally enriching
+     summaries and conversational synthesis when `GEMINI_API_KEY` is configured.
+Used by: `app/api/analysis.py` (`analyze_document`) and `app/api/chat.py` (`send_chat_message`).
+"""
+
 import json
 import logging
 from typing import List, Dict, Any, Tuple
@@ -141,6 +152,7 @@ class AIEngine:
 
     @staticmethod
     async def _call_gemini_summary(text: str, category: str) -> Dict[str, str]:
+        """Calls Gemini JSON mode to enrich plain-language EN/KN/HI summaries when an API key is present."""
         prompt = (
             f"You are LEXORA legal simplifier. Analyze this {category} document.\n"
             f"Provide a concise, simplified plain-language explanation for an ordinary citizen in JSON format:\n"

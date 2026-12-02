@@ -1,3 +1,13 @@
+"""
+Document Legal Analysis API Router (`/api/v1/analysis`).
+
+What: Triggers end-to-end AI/rule-based analysis (`POST /{document_id}/analyze`) and
+      retrieves persisted analysis results (`GET /{document_id}`).
+Why: Separates heavy document auditing from upload so users can re-run analysis anytime
+     while keeping results cached in SQLite (`AnalysisResult`, `RiskFinding`, `MissingClauseFinding`).
+Used by: Mounted in `main.py`; called by Studio, Risk Center, Missing-Clause, and Report pages.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -15,6 +25,7 @@ async def analyze_document(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Runs `AIEngine.analyze_document` on stored chunks, replaces prior findings, and saves results."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -124,6 +135,7 @@ def get_analysis(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Returns existing analysis results (summary, obligations, rights, risks, missing clauses) for a document."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc or not doc.analysis:
         raise HTTPException(status_code=404, detail="Analysis not found for this document.")

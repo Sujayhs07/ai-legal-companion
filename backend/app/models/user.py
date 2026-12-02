@@ -1,3 +1,13 @@
+"""
+User & Authentication Session ORM Models.
+
+What: Defines the `users` table (citizen & demo accounts) and `user_sessions` table
+      (login audit trail, JWT `jti` mapping, and logout revocation timestamps).
+Why: Isolates uploaded documents, chat logs, and PDF reports per user and allows
+     explicit server-side session revocation when a user signs out.
+Used by: `app/api/auth.py`, `app/api/deps.py`, `app/core/init_db.py`, and `models/document.py`.
+"""
+
 from datetime import datetime, timezone
 from sqlalchemy import Boolean, Column, Integer, String, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
@@ -5,6 +15,7 @@ from app.core.database import Base
 
 
 class User(Base):
+    """Registered citizen account or seeded Demo Account (`account_type='demo'`)."""
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -23,6 +34,7 @@ class User(Base):
 
 
 class UserSession(Base):
+    """Tracks each issued JWT login session (`demo`, `password`, or `register`) for audit and revocation."""
     __tablename__ = "user_sessions"
 
     id = Column(Integer, primary_key=True, index=True)

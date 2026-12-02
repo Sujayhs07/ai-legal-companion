@@ -1,3 +1,14 @@
+"""
+Document-Grounded Retrieval-Augmented Generation Engine (`RAGEngine`).
+
+What: Tokenizes queries and contract chunks (supporting English, Devanagari/Hindi, and
+      Kannada Unicode ranges), ranks the most relevant clauses via term-overlap + heading
+      + exact-phrase scoring, and builds grounded multilingual replies with citations.
+Why: Provides offline, zero-hallucination question answering and also selects the top-k
+     context passages when `AIEngine.chat_rag` delegates synthesis to the Gemini API.
+Used by: `app/services/ai_engine.py` (`chat_rag`) and `backend/tests/test_backend.py`.
+"""
+
 import re
 import math
 from typing import List, Dict, Any, Tuple
@@ -5,15 +16,17 @@ from typing import List, Dict, Any, Tuple
 class RAGEngine:
     """
     Retrieval-Augmented Generation engine for document-grounded question answering.
-    Uses TF-IDF term-vector retrieval with exact keyword matching, scoring, and citation extraction.
+    Uses term-vector overlap scoring with heading/phrase boosts and citation extraction.
     """
 
     @staticmethod
     def tokenize(text: str) -> List[str]:
+        """Extracts >=3-char alphanumeric, Devanagari (Hindi), and Kannada tokens for matching."""
         return [w.lower() for w in re.findall(r'\b[a-zA-Z0-9_\u0900-\u097F\u0C80-\u0CFF]{3,}\b', text)]
 
     @staticmethod
     def retrieve_relevant_chunks(chunks: List[Dict[str, Any]], query: str, top_k: int = 3) -> List[Dict[str, Any]]:
+        """Ranks document chunks by query token overlap, clause-heading matches, and exact phrase hits."""
         query_tokens = set(RAGEngine.tokenize(query))
         if not query_tokens:
             return chunks[:top_k]

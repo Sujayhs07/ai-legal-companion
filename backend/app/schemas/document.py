@@ -1,3 +1,12 @@
+"""
+Document Pydantic Schemas.
+
+What: Response schemas for document metadata (`DocumentResponse`), extracted text
+      chunks (`DocumentChunkResponse`), and full detail view (`DocumentDetailResponse`).
+Why: Serializes SQLAlchemy `Document` rows cleanly without exposing internal disk paths.
+Used by: `app/api/documents.py`.
+"""
+
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime

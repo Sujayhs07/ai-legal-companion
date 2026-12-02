@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Global Multilingual UI Context (`LanguageProvider` & `useLanguage`).
+ *
+ * What: Manages the active UI & analysis language (`en` | `kn` | `hi`), persists it
+ *       in `localStorage` (`lexora_lang`), updates `<html lang>`, and provides `t(key)`.
+ * Why: Delivers instant switching between English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी)
+ *      without losing language preference on page reload.
+ * Used by: `app/layout.tsx`, `Navbar.tsx`, `Footer.tsx`, and all UI pages.
+ */
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Language } from './types';
 

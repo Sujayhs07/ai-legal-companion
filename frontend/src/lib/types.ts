@@ -1,3 +1,12 @@
+/**
+ * Shared TypeScript Domain Types for the LEXORA Frontend.
+ *
+ * What: Mirrors the FastAPI/Pydantic API contracts for users, documents, chunks,
+ *       multilingual analysis results, risk findings, missing clauses, and chat citations.
+ * Why: Keeps API responses and React UI components strictly typed across all pages.
+ * Used by: `api.ts`, `auth-context.tsx`, `language-context.tsx`, and all App Router pages.
+ */
+
 export type Language = 'en' | 'kn' | 'hi';
 
 export interface User {

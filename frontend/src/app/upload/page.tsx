@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Document Upload & Ingestion Workspace (`/upload`).
+ *
+ * What: Provides drag-and-drop / file-picker upload (PDF, DOCX, TXT, PNG, JPG up to 25 MB),
+ *       optional category override, progress feedback, and quick sample loaders.
+ * Why: Validates files client-side before sending FormData to `/api/v1/documents/upload`
+ *      and navigates straight into `/studio/[id]` once text extraction completes.
+ * Used by: Route `/upload`, protected by `<RequireAuth>`.
+ */
+
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import RequireAuth from '@/components/auth/RequireAuth';

@@ -1,9 +1,22 @@
+"""
+Document Intelligence ORM Models.
+
+What: Defines SQLAlchemy tables for uploaded documents (`Document`), segmented text
+      chunks (`DocumentChunk`), multilingual analysis summaries (`AnalysisResult`),
+      clause-level risks (`RiskFinding`), missing safeguards (`MissingClauseFinding`),
+      RAG chat history (`ChatMessage`), and exported PDF briefs (`GeneratedReport`).
+Why: Provides structured, relational persistence with `delete-orphan` cascades so
+     deleting a document cleanly removes all derived analyses, chats, and reports.
+Used by: `app/api/documents.py`, `analysis.py`, `chat.py`, `reports.py`, and `init_db.py`.
+"""
+
 from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON
 from sqlalchemy.orm import relationship
 from app.core.database import Base
 
 class Document(Base):
+    """Represents an uploaded or sample legal contract owned by a single `User`."""
     __tablename__ = "documents"
 
     id = Column(Integer, primary_key=True, index=True)

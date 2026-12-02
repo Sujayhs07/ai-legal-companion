@@ -1,5 +1,14 @@
 'use client';
 
+/**
+ * Missing-Clause Checklist Diagnostic Page (`/missing-clauses/[id]`).
+ *
+ * What: Lists statutory and commercial protections absent from the contract, explains why
+ *       each matters in EN/KN/HI, and offers one-click copyable standard clause language.
+ * Why: Helps citizens spot omissions before signing and negotiate protective clauses in.
+ * Used by: Route `/missing-clauses/[id]`, linked from Dashboard and Studio, protected by `<RequireAuth>`.
+ */
+
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';

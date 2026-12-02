@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Protected-Route Authentication Guard (`RequireAuth`).
+ *
+ * What: Checks `useAuth()` state and redirects unauthenticated visitors to
+ *       `/auth?redirect=<currentPath>` before rendering any protected page content.
+ * Why: Prevents Dashboard, Upload, Studio, Risks, Missing Clauses, and Reports from
+ *      being viewed or queried without an active user sign-in.
+ * Used by: `dashboard`, `upload`, `studio/[id]`, `risks/[id]`, `missing-clauses/[id]`, `reports/[id]`.
+ */
+
 import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';

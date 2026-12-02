@@ -1,3 +1,14 @@
+"""
+Executive PDF Legal Brief Generator (`ReportGenerator`).
+
+What: Builds formatted editorial PDF analysis reports using ReportLab containing
+      document metadata, plain-language summary, obligations table, color-coded
+      risk matrix, missing-clause recommendations, and a legal safety disclaimer.
+Why: Allows citizens to download or share a clean, attorney-ready brief of findings;
+     all dynamic values are XML-escaped (`_esc`) so `&`, `<`, `>` never crash ReportLab.
+Used by: `app/api/reports.py` (`generate_report`) and `backend/tests/test_backend.py`.
+"""
+
 import os
 from pathlib import Path
 from datetime import datetime
@@ -14,6 +25,8 @@ def _esc(value) -> str:
     return escape(str(value if value is not None else ""))
 
 class ReportGenerator:
+    """Generates styled ReportLab PDF briefs from persisted `AnalysisResult` and findings."""
+
     @staticmethod
     def generate_pdf_report(
         document_id: int,
@@ -26,6 +39,7 @@ class ReportGenerator:
         missing_clauses: list,
         output_path: str = None
     ) -> str:
+        """Writes the executive PDF brief to `output_path` (or `settings.REPORTS_DIR`) and returns its path."""
         if not output_path:
             filename = f"LEXORA_Report_Doc_{document_id}_{int(datetime.now().timestamp())}.pdf"
             output_path = str(settings.REPORTS_DIR / filename)

@@ -1,7 +1,19 @@
+/**
+ * Backend REST API Client (`api`).
+ *
+ * What: Wraps `fetch` calls to the FastAPI backend (`/api/v1/*`) for authentication,
+ *       document CRUD/uploads, AI analysis, grounded chat, and authenticated PDF downloads.
+ * Why: Centralizes base URL resolution (`NEXT_PUBLIC_API_URL`), Bearer token header
+ *      injection from `localStorage`, and consistent error throwing across all pages.
+ * Used by: `auth-context.tsx`, `page.tsx`, `dashboard`, `upload`, `studio`, `risks`, `missing-clauses`, `reports`.
+ */
+
 import { DocumentItem, AnalysisResult, ChatMessage, User } from './types';
 
+// Falls back to local FastAPI port 8000 when NEXT_PUBLIC_API_URL is unset
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api/v1';
 
+/** Reads the persisted JWT from browser localStorage and builds the Authorization header. */
 function getAuthHeader(): Record<string, string> {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem('lexora_token');

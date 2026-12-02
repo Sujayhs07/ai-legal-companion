@@ -1,7 +1,18 @@
+"""
+Legal Document Category Classifier (`DocumentClassifier`).
+
+What: Classifies uploaded contracts into legal domains (Rental/Lease, Employment,
+      NDA, Consumer Loan, Freelance/Service, or General Legal Contract).
+Why: Downstream risk heuristics and missing-clause checklists depend on knowing the
+     contract type; word-boundary regexes prevent substring false positives (e.g. "nda" in "calendar").
+Used by: `app/api/documents.py` (`upload_document`) and `backend/tests/test_backend.py`.
+"""
+
 import re
 from typing import List, Dict, Any
 
 class DocumentClassifier:
+    """Keyword-frequency and title-pattern classifier for Indian/commercial legal contracts."""
     CATEGORIES = {
         "Rental / Lease Agreement": [
             "lease", "tenancy", "tenant", "landlord", "lessor", "lessee", "premises", 
@@ -27,6 +38,7 @@ class DocumentClassifier:
 
     @staticmethod
     def classify(text: str, filename: str = "") -> str:
+        """Determines the best-matching contract category from filename + document body text."""
         combined = f"{filename} {text}".lower()
         
         # Check explicit title/phrase patterns first using word boundaries

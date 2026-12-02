@@ -1,3 +1,14 @@
+"""
+Authentication & Session Management API Router (`/api/v1/auth`).
+
+What: Handles citizen registration (`/register`), credential login (`/login`),
+      explicit evaluator login (`/demo-login`), session revocation (`/logout`),
+      session audit listing (`/sessions`), and current profile lookup (`/me`).
+Why: Stores every account and issued token (`UserSession`) in the database so
+     logins are auditable and sign-outs invalidate the token server-side.
+Used by: Mounted in `main.py`; called by `frontend/src/lib/api.ts` (`AuthPage`, `AuthProvider`).
+"""
+
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List
@@ -24,6 +35,7 @@ def _issue_session_token(
     request: Request,
     db: Session,
 ) -> Token:
+    """Creates a `UserSession` DB row, updates `last_login_at`, and returns a signed JWT."""
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     jti = uuid.uuid4().hex
@@ -55,6 +67,7 @@ def _issue_session_token(
 
 @router.post("/register", response_model=Token)
 def register(user_in: UserRegister, request: Request, db: Session = Depends(get_db)):
+    """Registers a new citizen account in the `users` table and opens an authenticated session."""
     normalized_email = user_in.email.strip().lower()
     if "@" not in normalized_email or "." not in normalized_email.split("@")[-1]:
         raise HTTPException(
@@ -95,6 +108,7 @@ def register(user_in: UserRegister, request: Request, db: Session = Depends(get_
 
 @router.post("/login", response_model=Token)
 def login(user_in: UserLogin, request: Request, db: Session = Depends(get_db)):
+    """Authenticates an existing user via email/password and records a `password` session in DB."""
     normalized_email = user_in.email.strip().lower()
     user = db.query(User).filter(User.email == normalized_email).first()
     if not user or not verify_password(user_in.password, user.hashed_password):
@@ -113,6 +127,7 @@ def login(user_in: UserLogin, request: Request, db: Session = Depends(get_db)):
 
 @router.post("/demo-login", response_model=Token)
 def demo_login(request: Request, db: Session = Depends(get_db)):
+    """Signs into the seeded Demo Account (`citizen@lexora.legal`) when explicitly clicked on `/auth`."""
     user = db.query(User).filter(User.email == "citizen@lexora.legal").first()
     if not user:
         user = User(
@@ -135,6 +150,7 @@ def logout(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Revokes the active JWT session (`revoked_at`) in `user_sessions` so the token cannot be reused."""
     payload = decode_access_token(token) if token else None
     jti = payload.get("jti") if payload else None
     if jti:
@@ -154,6 +170,7 @@ def list_my_sessions(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    """Returns the 20 most recent login sessions recorded in DB for the authenticated user."""
     return (
         db.query(UserSession)
         .filter(UserSession.user_id == current_user.id)
@@ -165,4 +182,5 @@ def list_my_sessions(
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
+    """Returns the authenticated user's profile; used by frontend `AuthProvider` to verify tokens."""
     return current_user

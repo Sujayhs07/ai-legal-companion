@@ -1,3 +1,14 @@
+"""
+Plain-Language Legal Simplifier (`DocumentSimplifier`).
+
+What: Translates dense contracts into citizen-friendly summaries (English, Kannada, Hindi),
+      extracts structured party obligations and rights, flags ambiguous legalese phrases
+      (e.g. "sole and absolute discretion", "forthwith"), and generates review questions.
+Why: Gives ordinary citizens immediate, deterministic clarity on their commitments and
+     confusing terminology even without an external LLM connection.
+Used by: `app/services/ai_engine.py` (`analyze_document`).
+"""
+
 import re
 from typing import List, Dict, Any
 
@@ -18,6 +29,7 @@ class DocumentSimplifier:
 
     @staticmethod
     def simplify(full_text: str, category: str, chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
+        """Builds plain-language EN/KN/HI summaries, obligations, rights, and unclear-term flags."""
         # 1. Detect ambiguous terms (collect up to 2 distinct occurrences per pattern)
         unclear_terms = []
         seen_contexts = set()

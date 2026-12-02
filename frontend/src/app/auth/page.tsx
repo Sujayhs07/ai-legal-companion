@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Citizen Sign-In & Account Registration Page (`/auth`).
+ *
+ * What: Provides two explicit sign-in paths: (1) the seeded Demo Account button and
+ *       (2) email/password Sign In or Create Account backed by the SQLite database.
+ * Why: Enforces deliberate user authentication before entering `/dashboard` or `/upload`,
+ *      and honors safe `?redirect=/...` return paths after login.
+ * Used by: Navbar `Sign In` button, `RequireAuth` redirects, and Landing page CTAs.
+ */
+
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';

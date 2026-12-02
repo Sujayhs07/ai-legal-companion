@@ -1,3 +1,12 @@
+/**
+ * Root Next.js App Router Layout (`RootLayout`).
+ *
+ * What: Wraps all routes in `AuthProvider` and `LanguageProvider`, and mounts the
+ *       persistent `Navbar` and `Footer` on the warm parchment (`#F3EBDD`) canvas.
+ * Why: Shares auth session state and language preference seamlessly across page transitions.
+ * Used by: Next.js App Router as the top-level shell for every route.
+ */
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth-context';

@@ -1,3 +1,13 @@
+"""
+RAG Chat Pydantic Schemas.
+
+What: Request/response models for sending user questions (`ChatMessageCreate`),
+      returning grounded answers with citations (`ChatMessageResponse`), and chat history.
+Why: Enforces typed citation payloads (`page_number`, `clause_heading`, `snippet`) so
+     the frontend Studio can jump straight to referenced contract clauses.
+Used by: `app/api/chat.py`.
+"""
+
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from datetime import datetime

@@ -1,3 +1,14 @@
+"""
+Document Ingestion & Management API Router (`/api/v1/documents`).
+
+What: Handles file uploads (PDF, DOCX, TXT, PNG, JPG), synthetic sample loading,
+      document listing, detail retrieval with chunks, and user-scoped deletion.
+Why: Validates extensions/size, sanitizes filenames with UUID prefixes to prevent
+     path traversal/collisions, extracts clauses via `DocumentExtractor`, and
+     classifies contract category via `DocumentClassifier`.
+Used by: Mounted in `main.py`; called by frontend Dashboard, Upload, and Studio pages.
+"""
+
 import uuid
 from pathlib import Path
 from typing import List
@@ -25,6 +36,7 @@ async def upload_document(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Uploads a user contract, extracts structured clause chunks, classifies it, and persists to DB."""
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -104,6 +116,7 @@ def load_sample_document(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Loads one of the 3 built-in demo contracts (`1`=Lease, `2`=Employment, `3`=NDA) for the user."""
     sample_files = {
         1: ("1_residential_lease_agreement.txt", "Rental / Lease Agreement", "Residential Tenancy Agreement (Bengaluru)"),
         2: ("2_tech_employment_agreement.txt", "Employment Contract", "Software Engineer Employment & Service Bond"),
@@ -163,6 +176,7 @@ def list_documents(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Lists all documents owned by the authenticated user (enforces user-level data isolation)."""
     return db.query(Document).filter(Document.user_id == current_user.id).order_by(Document.created_at.desc()).all()
 
 @router.get("/{document_id}", response_model=DocumentDetailResponse)
@@ -171,6 +185,7 @@ def get_document(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Fetches a single document and its extracted `DocumentChunk` list if owned by the caller."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -182,6 +197,7 @@ def delete_document(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    """Deletes the document file from disk and cascades removal of chunks, analyses, chats, and reports."""
     doc = db.query(Document).filter(Document.id == document_id, Document.user_id == current_user.id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")

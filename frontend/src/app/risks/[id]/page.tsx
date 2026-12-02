@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Dedicated Risk Detection Center (`/risks/[id]`).
+ *
+ * What: Shows a filterable (All / High / Medium / Low) full-page audit of contractual
+ *       risks, quoting verbatim excerpts, multilingual citizen impact explanations,
+ *       legal rationales, and suggested questions for legal counsel.
+ * Why: Allows focused risk review and direct PDF export; auto-triggers analysis if not run yet.
+ * Used by: Route `/risks/[id]`, linked from Dashboard and Analysis Studio, protected by `<RequireAuth>`.
+ */
+
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';

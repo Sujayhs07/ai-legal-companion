@@ -1,3 +1,13 @@
+"""
+LEXORA FastAPI Application Entrypoint.
+
+What: Initializes the FastAPI app, database schema/seed data, CORS middleware,
+      API v1 routers, and health/root diagnostic endpoints.
+Why: Centralizes HTTP routing and startup lifecycle management in one ASGI app
+     so both local Uvicorn (`run_lexora.*`) and Docker containers run identically.
+Used by: Uvicorn (`uvicorn app.main:app`) and `TestClient(app)` in pytest.
+"""
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,6 +21,7 @@ init_db()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Runs startup initialization (DB tables + demo account seed) before serving traffic."""
     init_db()
     yield
 
@@ -23,7 +34,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS setup
+# CORS setup — restricts browser cross-origin access to trusted local/configured origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,
@@ -32,7 +43,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount Routers
+# Mount Routers under /api/v1
 app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(documents.router, prefix=settings.API_V1_STR)
 app.include_router(analysis.router, prefix=settings.API_V1_STR)
@@ -41,6 +52,7 @@ app.include_router(reports.router, prefix=settings.API_V1_STR)
 
 @app.get("/health")
 def health_check():
+    """Lightweight liveness probe used by Docker HEALTHCHECK and deployment monitors."""
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
@@ -50,6 +62,7 @@ def health_check():
 
 @app.get("/")
 def root():
+    """Human-friendly API root banner pointing developers to Swagger docs (/docs)."""
     return {
         "message": "Welcome to LEXORA Legal Intelligence API",
         "tagline": "Understand Your Rights. Understand Your Documents.",

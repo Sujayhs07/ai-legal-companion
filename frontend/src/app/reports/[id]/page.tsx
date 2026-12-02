@@ -1,5 +1,15 @@
 'use client';
 
+/**
+ * Printable Executive Legal Brief & PDF Export Page (`/reports/[id]`).
+ *
+ * What: Renders a formal, print-friendly contract analysis brief (summary, obligations
+ *       table, risk findings, missing clauses, and legal disclaimer) with browser Print
+ *       and authenticated PDF download (`api.downloadReport`).
+ * Why: Gives citizens an organized brief they can print or bring to an advocate.
+ * Used by: Route `/reports/[id]`, linked from Dashboard, protected by `<RequireAuth>`.
+ */
+
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
