@@ -59,7 +59,29 @@ flowchart TD
 
 ---
 
-## 2. Key Features
+## 2. Why LEXORA? (vs. Search Engines & Generic AI)
+
+Search engines return generic articles, and general-purpose AI chatbots often guess or hallucinate legal clauses without inspecting your actual contract pages. **LEXORA** is purpose-built as a structured, evidence-backed Indian legal document workbench:
+
+| Capability | Search Engines (Google / Bing) | Generic AI Chatbots | LEXORA (AI Legal Companion) |
+| :--- | :--- | :--- | :--- |
+| **Document Parsing** | Cannot read or inspect your PDF / DOCX files | Requires manual copy-pasting; prone to context loss | Automatically extracts & segments multi-page PDF / DOCX / TXT files |
+| **Evidence & Page Citations** | Links to external web pages, not your file | Often gives generic answers without pointing to lines | Maps every finding to the exact **Page** and **Section** in your document |
+| **Missing-Clause Audit** | Manual research across dozens of blog posts | Gives ad-hoc suggestions only if prompted well | Proactively checks **18 statutory & risk categories** (stamp duty, lock-in, indemnity, etc.) |
+| **Indian Legal Context** | Mixed jurisdictions (US / UK / Indian blogs) | Trained globally; frequently mixes foreign contract norms | Built specifically for **Indian law** (Registration Act, Stamp Act, Rent Control, DPDP Act) |
+| **Offline / Fallback Reliability** | Requires internet connection | Completely unavailable without cloud API / quota | **Hybrid engine**: enhances with Gemini when available, falls back to local deterministic analysis |
+| **Regional Languages** | Manual external translation needed | Translation quality varies; breaks structured layouts | Native **English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी)** interface with localized PDF reports |
+| **End-to-End Workflow** | Search -> Read -> Copy -> Format manually | Chat-only text replies | Structured **Overview -> Risks -> Obligations -> Q&A -> Exportable PDF Audit Report** |
+| **Privacy & User Isolation** | Tracks search queries | Data often lives in generic chat history | Per-user authentication, isolated document storage, and user-owned deletion controls |
+
+### Key Takeaways
+- **Proactive vs. Passive:** You don't need to know legal jargon to ask the right prompt—LEXORA automatically runs a complete clause-and-risk audit on upload.
+- **Grounded, Not Guessed:** Every risk alert, obligation, and Q&A answer links back to the uploaded document's actual page and section.
+- **Built for Indian Real-World Use:** Combines deterministic Indian legal heuristics with optional LLM enhancement so it remains reliable even offline or under API rate limits.
+
+---
+
+## 3. Key Features
 
 ### 🏛️ Unique Editorial Legal UI/UX Design
 - **Strict Curated Palette**:
@@ -112,7 +134,7 @@ flowchart TD
 
 ---
 
-## 3. Technology Stack
+## 4. Technology Stack
 
 - **Frontend**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide React icons, Framer Motion.
 - **Backend**: FastAPI, Python 3.12, Pydantic v2, SQLAlchemy, Uvicorn.
@@ -128,7 +150,7 @@ flowchart TD
 
 ---
 
-## 4. Quick Start & Execution
+## 5. Quick Start & Execution
 
 ### Option A: 1-Click Launch (Windows)
 Double-click `run_lexora.bat` or run:
@@ -176,7 +198,7 @@ npm run dev
 
 ---
 
-## 5. Docker Deployment
+## 6. Docker Deployment
 
 Both containers run as non-root users with `.dockerignore` exclusions, healthchecks, a multi-stage Next.js production build, and persistent named volumes (`lexora-db`, `lexora-uploads`, `lexora-reports`):
 
@@ -188,12 +210,45 @@ docker compose up --build
 
 ---
 
-## 6. Project Structure & Code Documentation
+## 7. Project Structure & Code Documentation
+
+The codebase is organized cleanly into a FastAPI backend and a Next.js App Router frontend so developers, reviewers, and contributors can navigate every layer quickly:
+
+```text
+Lexora - AI LAW ASSISTANT/
+├── README.md                          # Architecture, setup, comparison, and project guide
+├── docker-compose.yml                 # Multi-container orchestration (backend + frontend)
+├── Dockerfile                         # Backend container build definition
+├── .env                               # Local backend environment variables (gitignored)
+├── sample_pdfs/                       # Local demo Karnataka e-Stamp & Stamp Paper PDFs (gitignored)
+│
+├── backend/
+│   ├── requirements.txt               # Python backend dependencies
+│   ├── app/
+│   │   ├── main.py                    # FastAPI app entry point, CORS, lifespan, routers
+│   │   ├── core/                      # Config (.env), security/JWT auth, SQLite/DB setup
+│   │   ├── models/                    # SQLAlchemy ORM models (users, sessions, documents, reports)
+│   │   ├── schemas/                   # Pydantic request/response schemas
+│   │   ├── api/                       # Versioned REST endpoints (auth, documents, chat, samples)
+│   │   ├── services/                  # PDF/DOCX extraction, deterministic + Gemini analysis, PDF export
+│   │   └── sample_documents/          # Built-in Indian legal templates & Karnataka stamp generators
+│   └── tests/
+│       └── test_backend.py            # Automated backend API & analysis test suite
+│
+└── frontend/
+    ├── Dockerfile                     # Frontend container build definition
+    ├── package.json                   # Next.js, React, Tailwind CSS dependencies
+    ├── .env.local                     # Local frontend API URL config (gitignored)
+    └── src/
+        ├── app/                       # Next.js App Router pages (Home, Auth, Workspace, Samples)
+        ├── components/                # Reusable UI modules (Navbar, Auth guard, Workspace tabs, Preview)
+        └── lib/                       # API client, Auth/Session context, EN/KN/HI i18n dictionary
+```
 
 All backend modules (`backend/app/core/`, `models/`, `schemas/`, `api/`, `services/`) and frontend modules (`frontend/src/lib/`, `components/`, `app/`) include file-level and function-level comments describing **what** each module does, **why** it is implemented that way, and **where** it is used.
 
 ---
 
-## 7. Legal Safety & Disclaimer
+## 8. Legal Safety & Disclaimer
 
 > **IMPORTANT NOTICE:** LEXORA is an educational legal information assistant developed to demystify complex contract language for citizens. LEXORA does not provide formal legal advice, establish attorney-client privilege, or make binding determinations on statutory validity. Citizens should always consult an authorized legal advocate or attorney before signing binding agreements.
