@@ -65,14 +65,22 @@ Search engines return generic articles, and general-purpose AI chatbots often gu
 
 | Capability | Search Engines (Google / Bing) | Generic AI Chatbots | LEXORA (AI Legal Companion) |
 | :--- | :--- | :--- | :--- |
-| **Document Parsing** | Cannot read or inspect your PDF / DOCX files | Requires manual copy-pasting; prone to context loss | Automatically extracts & segments multi-page PDF / DOCX / TXT files |
-| **Evidence & Page Citations** | Links to external web pages, not your file | Often gives generic answers without pointing to lines | Maps every finding to the exact **Page** and **Section** in your document |
-| **Missing-Clause Audit** | Manual research across dozens of blog posts | Gives ad-hoc suggestions only if prompted well | Proactively checks **18 statutory & risk categories** (stamp duty, lock-in, indemnity, etc.) |
-| **Indian Legal Context** | Mixed jurisdictions (US / UK / Indian blogs) | Trained globally; frequently mixes foreign contract norms | Built specifically for **Indian law** (Registration Act, Stamp Act, Rent Control, DPDP Act) |
+| **Document Parsing** | Cannot read or inspect your PDF / DOCX files | Can scan uploaded files, but output varies per prompt | Automatically parses, classifies & segments PDF / DOCX / TXT into tracked chunks |
+| **Evidence & Page Citations** | Links to external web pages, not your file | May paraphrase broadly without consistent page anchors | Maps every risk & Q&A answer to the exact **Page**, **Clause Heading**, and **Quote** |
+| **Missing-Clause Audit** | Manual research across dozens of blog posts | Gives ad-hoc suggestions only if prompted well | Proactively audits category checklists (rental, employment, NDA, loan, etc.) |
+| **Indian Legal Context** | Mixed jurisdictions (US / UK / Indian blogs) | Trained globally; frequently mixes foreign contract norms | Built specifically for **Indian law** (Contract Act Sec. 27, Stamp Act, Rent rules) |
 | **Offline / Fallback Reliability** | Requires internet connection | Completely unavailable without cloud API / quota | **Hybrid engine**: enhances with Gemini when available, falls back to local deterministic analysis |
-| **Regional Languages** | Manual external translation needed | Translation quality varies; breaks structured layouts | Native **English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी)** interface with localized PDF reports |
-| **End-to-End Workflow** | Search -> Read -> Copy -> Format manually | Chat-only text replies | Structured **Overview -> Risks -> Obligations -> Q&A -> Exportable PDF Audit Report** |
+| **Regional Languages** | Manual external translation needed | Translation quality varies; breaks structured layouts | Native **English, Kannada (ಕನ್ನಡ), and Hindi (हिन्दी)** UI & multilingual risk explanations |
+| **End-to-End Workflow** | Search -> Read -> Copy -> Format manually | Single chat thread; no persistent case workbench | Structured **Overview -> Risks -> Obligations -> Q&A -> Exportable PDF Brief** |
 | **Privacy & User Isolation** | Tracks search queries | Data often lives in generic chat history | Per-user authentication, isolated document storage, and user-owned deletion controls |
+
+### Why Build LEXORA Instead of Using Google Gemini Directly?
+Even though **LEXORA** can optionally use Gemini under the hood when `GEMINI_API_KEY` is configured, it solves four gaps that raw general-purpose AI chat cannot cover reliably on its own:
+
+1. **Deterministic Rules First, LLM Optional:** Direct Gemini scans are probabilistic—re-prompting can yield different results, and API/quota downtime stops the workflow. LEXORA always runs deterministic legal rules (`RiskDetector`, `MissingClauseDetector`, `DocumentSimplifier`) first so core risk scoring works identically even offline.
+2. **Audits What Is *Missing*, Not Just What Is Written:** Raw chatbots mostly react to clauses present in the text. LEXORA enforces category-specific protective checklists (e.g., deposit refund timelines, 24-hour landlord entry notice, structural repair duties, liability caps) and supplies standard fallback wording.
+3. **Strict Clause & Page Grounding:** Instead of a long chat summary, LEXORA splits documents into page-indexed clause chunks, attaches quoted evidence to every warning, and grounds Q&A retrieval via `RAGEngine` across English, Kannada, and Hindi text.
+4. **Citizen-Ready Legal Workbench:** Provides persistent per-user document workspaces, localized EN/KN/HI explanations, Indian stamp-duty/statutory context, and a downloadable PDF executive brief (`ReportGenerator`) without requiring users to know prompt engineering.
 
 ### Key Takeaways
 - **Proactive vs. Passive:** You don't need to know legal jargon to ask the right prompt—LEXORA automatically runs a complete clause-and-risk audit on upload.
